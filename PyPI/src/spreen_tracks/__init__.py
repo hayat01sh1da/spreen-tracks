@@ -7,7 +7,7 @@ from .application import Application
 from .errors import (ConflictError, Error, InvalidDelimiterError,
                      InvalidPlanError, VerificationError)
 
-__version__ = '0.1.2'
+__version__ = '1.0.0'
 
 __all__ = [
     'Application',
