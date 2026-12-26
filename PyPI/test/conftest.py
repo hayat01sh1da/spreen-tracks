@@ -1,38 +1,34 @@
+from collections.abc import Callable
+from pathlib import Path
+
 import pytest
-import re
-import os
-import shutil
-from collections.abc import Iterator
-
-
-@pytest.fixture(autouse=True)
-def __cleanup_caches__() -> Iterator[None]:
-    yield
-    cache_dir = re.compile(r'^(?:__pycache__|\.pytest_cache|\.mypy_cache)$')
-    for root, dirs, _ in os.walk('.'):
-        for name in list(dirs):
-            if cache_dir.match(name):
-                shutil.rmtree(os.path.join(root, name), ignore_errors=True)
-                dirs.remove(name)
-
-
-def _fixture_paths(directory: str) -> tuple[str, ...]:
-    return (
-        os.path.join(directory, 'Album1', '1-01 Title.m4a'),
-        os.path.join(directory, 'Album1', '2-01 Title.m4a'),
-        os.path.join(directory, 'Album2', '01 Title.m4a'),
-        os.path.join(directory, 'Album2', '02 Title.m4a'),
-        os.path.join(directory, 'Album3', '01 Title.mp3'),
-    )
 
 
 @pytest.fixture
-def base_dir() -> Iterator[str]:
-    directory = os.path.join('.', 'test', 'Artist')
-    for path in _fixture_paths(directory):
-        os.makedirs(os.path.dirname(path), exist_ok=True)
-        with open(path, 'w', encoding='utf-8') as f:
-            f.write('')
-    yield directory
-    if os.path.exists(directory):
-        shutil.rmtree(directory)
+def library(tmp_path: Path,
+            monkeypatch: pytest.MonkeyPatch) -> Callable[..., Path]:
+    """Creates the files, each holding its own path, in a temporary current
+    directory."""
+    monkeypatch.chdir(tmp_path)
+
+    def create(*paths: str) -> Path:
+        for path in paths:
+            file = tmp_path / path
+            file.parent.mkdir(parents=True, exist_ok=True)
+            file.write_text(path, encoding='utf-8')
+        return tmp_path
+
+    return create
+
+
+@pytest.fixture
+def tree(tmp_path: Path) -> Callable[[], dict[str, str]]:
+    """Reads the files back as `{path: path it was created at}`."""
+    def read() -> dict[str, str]:
+        return {
+            file.relative_to(tmp_path).as_posix():
+                file.read_text(encoding='utf-8')
+            for file in tmp_path.rglob('*')
+            if file.is_file() and file.suffix != '.tsv'}
+
+    return read

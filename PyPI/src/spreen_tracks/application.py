@@ -1,118 +1,92 @@
-import glob
-import os
 import re
-import shutil
+from collections.abc import Sequence
+
+from . import plan
+from .errors import ConflictError, Error
+from .renamer import Renamer
+from .snapshot import Snapshot
+from .track_name import TrackName
+
+EXTENSIONS = ('.m4a', '.m4p', '.mp3', '.mp4')
 
 
 class Application:
-    """Walks the current directory looking for media files with the given
-    extension and rewrites their filenames so the space delimiter becomes a
-    configurable character (and `N-` disc prefixes become `DiscN/`
-    subdirectories)."""
+    """Organises the names of the media files below the current directory:
+    plans every rename, rehearses the plan to find clashes, and only then
+    applies it."""
 
-    class InvalidModeError(Exception):
+    class InvalidModeError(Error):
         pass
 
     @classmethod
-    def run(cls, extension: str = '.m4a', delimiter: str = '_',
-            mode: str = 'd') -> None:
-        instance = cls(extension=extension, delimiter=delimiter, mode=mode)
-        instance.validate_mode()
-        instance.replace()
+    def run(cls, extensions: Sequence[str] = EXTENSIONS, delimiter: str = '_',
+            mode: str = 'd', keep_characters: bool = False) -> None:
+        application = cls(mode=mode)
+        track_name = TrackName(delimiter=delimiter,
+                               keep_characters=keep_characters)
+        application.organise(extensions, track_name)
 
-    def __init__(self, extension: str = '.m4a', delimiter: str = '_',
-                 mode: str = 'd') -> None:
-        self._extension = extension
-        self._delimiter = delimiter
+    @classmethod
+    def apply_plan(cls, file: str, mode: str = 'd') -> None:
+        """Applies the renames listed in a file as `before<TAB>after`
+        lines."""
+        cls(mode=mode).rename(plan.load(file))
+
+    @classmethod
+    def undo(cls, file: str, mode: str = 'd') -> None:
+        """Takes back the renames recorded in an undo log."""
+        cls(mode=mode).rename(plan.load_undo(file), undo=True)
+
+    def __init__(self, mode: str = 'd') -> None:
+        if mode not in ('d', 'e'):
+            raise self.InvalidModeError(
+                f'{mode} is invalid mode. '
+                'Provide either `d`(default) or `e`.')
         self._mode = mode
-        self._paths = glob.glob(
-            os.path.join('.', '**', f'*{extension}'), recursive=True)
+        self._snapshot = Snapshot()
 
-    def validate_mode(self) -> None:
-        match self._mode:
-            case 'd' | 'e':
-                return
-            case _:
-                raise self.InvalidModeError(
-                    f'{self._mode} is invalid mode. '
-                    'Provide either `d`(default) or `e`.'
-                )
+    def organise(self, extensions: Sequence[str],
+                 track_name: TrackName) -> None:
+        paths = self._snapshot.media_files(extensions)
+        targets = ', '.join(f'`{extension}`' for extension in extensions)
+        print(f'Target extensions are {targets}')
+        self._announce(f'Total Target File Count: {len(paths)}')
+        self.rename(plan.build(paths, track_name))
 
-    def replace(self) -> None:
-        print(f'Target extension is `{self._extension}`')
-        if not self._paths:
-            self._announce_empty()
+    def rename(self, renames: plan.Renames, undo: bool = False) -> None:
+        if not renames:
+            self._announce('Nothing to Rename')
             return
-        self._announce_start()
-        self._apply_renames()
-        self._announce_finish()
+        for before, after in renames:
+            self._announce(f'Renaming: `{before}` => `{after}`')
+        self._rehearse(renames)
+        if self._mode == 'e':
+            self._apply(renames, undo)
+        self._announce(f'Done! Total Rename Count: {len(renames)}')
 
     # private
 
-    def _announce_empty(self) -> None:
-        print(
-            f'========== [{self._exec_mode()}] '
-            f'No {self._extension} Remains ==========')
+    def _rehearse(self, renames: plan.Renames) -> None:
+        conflicts = []
+        for before, after in renames:
+            if re.search(r'[\t\r\n]', before + after):
+                reason: str | None = 'the name has a tab or a line break'
+            else:
+                reason = self._snapshot.rename(before, after)
+            if reason:
+                conflicts.append(f'- `{before}` => `{after}`: {reason}')
+        if conflicts:
+            raise ConflictError('\n'.join([
+                f'Nothing was renamed because of {len(conflicts)} '
+                'conflict(s):', *conflicts]))
 
-    def _announce_start(self) -> None:
-        print(
-            f'========== [{self._exec_mode()}] '
-            f'Total File Count to Clean: {len(self._paths)} ==========')
-        print(
-            f'========== [{self._exec_mode()}] '
-            f'The delimiters of those files will be replaced with '
-            f'`{self._delimiter}` =========='
-        )
-        print(f'========== [{self._exec_mode()}] Start! ==========')
+    def _apply(self, renames: plan.Renames, undo: bool) -> None:
+        renamer = Renamer()
+        self._announce(f'Undo Log: `{renamer.log_path}`')
+        renamer.apply(renames)
+        if undo:
+            renamer.remove_empty_discs(renames)
 
-    def _announce_finish(self) -> None:
-        print(f'========== [{self._exec_mode()}] Done! ==========')
-        print(
-            f'========== [{self._exec_mode()}] '
-            f'Total Target File Count: {len(self._paths)} ==========')
-
-    def _apply_renames(self) -> None:
-        for before, after in self._file_conversion_map().items():
-            print(
-                f'========== [{self._exec_mode()}] '
-                f'Replacing the delimiter: `{before}` => `{after}` ==========')
-            if self._mode == 'e':
-                self._rename(before, after)
-
-    def _rename(self, before: str, after: str) -> None:
-        if re.search(r'Disc\d/', after):
-            os.makedirs(os.path.dirname(after), exist_ok=True)
-        if before != after:
-            shutil.move(before, after)
-
-    def _file_conversion_map(self) -> dict[str, str]:
-        if not hasattr(self, '_cached_conversion_map'):
-            self._cached_conversion_map = {
-                path: self._after(path) for path in self._paths
-            }
-        return self._cached_conversion_map
-
-    def _after(self, path: str) -> str:
-        elements = path.split('/')
-        elements[-1] = self._rewrite_filename(elements[-1])
-        return '/'.join(elements)
-
-    def _rewrite_filename(self, filename: str) -> str:
-        if not re.match(r'^\d-', filename):
-            return re.sub(
-                r'(?P<track_number>\d{2})\s',
-                rf'\g<track_number>{self._delimiter}',
-                filename,
-            )
-        return re.sub(
-            r'(?P<disc_number>Disc\d)/(?P<track_number>\d{2})\s',
-            rf'\g<disc_number>/\g<track_number>{self._delimiter}',
-            re.sub(
-                r'^(?P<disc_number>\d)-',
-                r'Disc\g<disc_number>/',
-                filename,
-            ),
-        )
-
-    def _exec_mode(self) -> str:
-        return 'EXECUTION' if self._mode == 'e' else 'DRY RUN'
+    def _announce(self, message: str) -> None:
+        label = 'EXECUTION' if self._mode == 'e' else 'DRY RUN'
+        print(f'========== [{label}] {message} ==========')
