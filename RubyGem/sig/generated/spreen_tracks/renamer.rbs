@@ -1,0 +1,26 @@
+# Generated from lib/spreen_tracks/renamer.rb with RBS::Inline
+
+module SpreenTracks
+  # Applies renames on disk, logging each one for undo and verifying it.
+  class Renamer
+    attr_reader log_path: String
+
+    # @rbs return: void
+    def initialize: () -> void
+
+    # @rbs renames: Array[[String, String]]
+    # @rbs return: void
+    def apply: (Array[[ String, String ]] renames) -> void
+
+    # Removes the `DiscN/` folders that undoing the renames left empty.
+    # @rbs renames: Array[[String, String]]
+    # @rbs return: void
+    def remove_empty_discs: (Array[[ String, String ]] renames) -> void
+
+    private
+
+    # @rbs path: String
+    # @rbs return: Integer?
+    def size_of: (String path) -> Integer?
+  end
+end

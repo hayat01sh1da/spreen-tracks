@@ -1,70 +1,64 @@
 # Generated from lib/spreen_tracks/application.rb with RBS::Inline
 
 module SpreenTracks
-  # Walks the current directory looking for media files with the given extension
-  # and rewrites their filenames so the space delimiter becomes a configurable
-  # character (and `N-` disc prefixes become `DiscN/` subdirectories).
+  # Organises the names of the media files below the current directory: plans
+  # every rename, rehearses the plan to find clashes, and only then applies it.
   class Application
-    class InvalidModeError < StandardError
+    class InvalidModeError < Error
     end
 
-    # @rbs extension: String
+    EXTENSIONS: Array[String]
+
+    # @rbs extensions: Array[String]
     # @rbs delimiter: String
     # @rbs mode: String
+    # @rbs keep_characters: bool
     # @rbs return: void
-    def self.run: (?extension: String, ?delimiter: String, ?mode: String) -> void
+    def self.run: (?extensions: Array[String], ?delimiter: String, ?mode: String, ?keep_characters: bool) -> void
 
-    # @rbs extension: String
-    # @rbs delimiter: String
+    # Applies the renames listed in a file as `before<TAB>after` lines.
+    # @rbs file: String
     # @rbs mode: String
     # @rbs return: void
-    def initialize: (?extension: String, ?delimiter: String, ?mode: String) -> void
+    def self.apply_plan: (String file, ?mode: String) -> void
 
+    # Takes back the renames recorded in an undo log.
+    # @rbs file: String
+    # @rbs mode: String
     # @rbs return: void
-    def replace: () -> void
+    def self.undo: (String file, ?mode: String) -> void
 
+    # @rbs mode: String
     # @rbs return: void
-    def validate_mode!: () -> void
+    def initialize: (?mode: String) -> void
+
+    # @rbs extensions: Array[String]
+    # @rbs track_name: TrackName
+    # @rbs return: void
+    def organise: (Array[String] extensions, TrackName track_name) -> void
+
+    # @rbs renames: Array[[String, String]]
+    # @rbs undo: bool
+    # @rbs return: void
+    def rename: (Array[[ String, String ]] renames, ?undo: bool) -> void
 
     private
 
-    attr_reader paths: untyped
+    attr_reader mode: String
 
-    attr_reader extension: untyped
+    attr_reader snapshot: Snapshot
 
-    attr_reader delimiter: untyped
-
-    attr_reader mode: untyped
-
+    # @rbs renames: Array[[String, String]]
     # @rbs return: void
-    def announce_empty: () -> void
+    def rehearse!: (Array[[ String, String ]] renames) -> void
 
+    # @rbs renames: Array[[String, String]]
+    # @rbs undo: bool
     # @rbs return: void
-    def announce_start: () -> void
+    def apply: (Array[[ String, String ]] renames, undo: bool) -> void
 
+    # @rbs message: String
     # @rbs return: void
-    def announce_finish: () -> void
-
-    # @rbs return: void
-    def apply_renames: () -> void
-
-    # @rbs before: String
-    # @rbs after: String
-    # @rbs return: void
-    def rename: (String before, String after) -> void
-
-    # @rbs return: Hash[String, String]
-    def file_conversion_map: () -> Hash[String, String]
-
-    # @rbs path: String
-    # @rbs return: String
-    def after: (String path) -> String
-
-    # @rbs filename: String
-    # @rbs return: String
-    def rewrite_filename: (String filename) -> String
-
-    # @rbs return: String
-    def exec_mode: () -> String
+    def announce: (String message) -> void
   end
 end

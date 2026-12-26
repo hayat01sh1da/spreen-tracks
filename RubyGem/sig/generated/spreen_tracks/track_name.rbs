@@ -1,0 +1,34 @@
+# Generated from lib/spreen_tracks/track_name.rb with RBS::Inline
+
+module SpreenTracks
+  # The naming conventions: how one file or folder name should be spelt.
+  class TrackName
+    FULL_WIDTH_TILDES: Regexp
+
+    FORBIDDEN: Regexp
+
+    TRACK: Regexp
+
+    # @rbs delimiter: String
+    # @rbs keep_characters: bool
+    # @rbs return: void
+    def initialize: (?delimiter: String, ?keep_characters: bool) -> void
+
+    # Returns the path of the file relative to the folder it is in, which gains
+    # a `DiscN/` part unless that folder already is the one of the disc.
+    # @rbs filename: String
+    # @rbs parent: String
+    # @rbs return: String
+    def file: (String filename, ?parent: String) -> String
+
+    # @rbs name: String
+    # @rbs return: String
+    def folder: (String name) -> String
+
+    private
+
+    attr_reader delimiter: String
+
+    attr_reader keep_characters: bool
+  end
+end

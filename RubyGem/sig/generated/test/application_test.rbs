@@ -1,22 +1,37 @@
 # Generated from test/application_test.rb with RBS::Inline
 
 class ApplicationTest < Minitest::Test
-  def setup: () -> untyped
+  include LibraryHelper
 
-  def teardown: () -> untyped
+  NAMES: Hash[String, String]
+
+  CONFLICTS: Array[Array[String]]
+
+  INVALID_PLANS: Array[String]
+
+  IMPOSSIBLE_PLANS: Array[String]
 
   def test_invalid_mode: () -> untyped
 
-  def test_replace_space_with_underscore_in_dry_run_mode: () -> untyped
+  def test_invalid_delimiter: () -> untyped
 
-  def test_replace_space_with_underscore_in_execution_mode: () -> untyped
+  def test_dry_run_touches_nothing: () -> untyped
 
-  def test_replace_space_with_specific_delimiter_in_execution_mode: () -> untyped
+  def test_naming: () -> untyped
 
-  private
+  def test_options: () -> untyped
 
-  attr_reader base_dir: untyped
+  def test_folders_keep_their_other_files: () -> untyped
 
-  # @rbs return: Array[String]
-  def fixture_paths: () -> Array[String]
+  def test_conflicts_rename_nothing: () -> untyped
+
+  def test_undo: () -> untyped
+
+  def test_redo: () -> untyped
+
+  def test_plan: () -> untyped
+
+  def test_invalid_plan: () -> untyped
+
+  def test_impossible_plan: () -> untyped
 end

@@ -8,6 +8,7 @@ target :app do
   signature 'sig'
 
   library 'fileutils'
+  library 'tmpdir'
   library 'optparse'
   library 'minitest'
 
