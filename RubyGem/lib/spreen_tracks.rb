@@ -6,8 +6,8 @@ require_relative 'spreen_tracks/application'
 require_relative 'spreen_tracks/cli'
 
 # Spreens a music library — the falcon's stoop, then the preen: walks the
-# current directory for media files with a given extension and rewrites their
-# filenames so the space after the track number becomes a configurable
-# delimiter and `N-` disc prefixes become `DiscN/` subdirectories.
+# current directory for media files and brings the names of the files and their
+# folders into one consistent shape, checking for clashes first and logging
+# every rename so that it can be undone.
 module SpreenTracks
 end
