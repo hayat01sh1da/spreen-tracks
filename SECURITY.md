@@ -8,7 +8,7 @@
 | Component            | Version(s) / Tooling               | Notes                                                                                                   |
 | -------------------- | ---------------------------------- | ------------------------------------------------------------------------------------------------------- |
 | OS baseline          | WSL (Ubuntu 25.10)                 | Shared environment across tracks.                                                                       |
-| Ruby CLI utilities   | Ruby 4.0.10 (`.ruby-version`)      | Uses Ruby stdlib (`FileUtils`) plus the gems declared inside `RubyGem/`.                                |
+| Ruby CLI utilities   | Ruby 4.1.0 (`.ruby-version`)       | Uses Ruby stdlib (`FileUtils`) plus the gems declared inside `RubyGem/`.                                |
 | Gemfile              | 4.0.16                             | Per-project dependency manifest; versions install via Bundler.                                          |
 | Bundler              | 4.0.16                             | Resolves and installs the gems declared in the Gemfile.                                                 |
 | Python CLI utilities | CPython 3.14.11 (`.python-version`) | Uses Python stdlib (`os`, `re`, `unicodedata`) plus the libraries declared inside `PyPI/requirements.txt`. |
