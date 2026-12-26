@@ -1,81 +1,86 @@
 # frozen_string_literal: true
 # rbs_inline: enabled
 
-require 'minitest/autorun'
-require_relative '../lib/spreen_tracks'
+require_relative 'library_helper'
 
 class CLITest < Minitest::Test
-  def setup
-    @base_dir = File.join('.', 'test', 'Artist')
-    fixture_paths.each do |path|
-      FileUtils.mkdir_p(File.dirname(path))
-      FileUtils.touch(path)
-    end
-  end
-
-  def teardown
-    FileUtils.rm_rf(File.join(base_dir))
-  end
+  include LibraryHelper
 
   def test_dry_run_by_default
-    status = nil
-    out, _err = capture_io { status = SpreenTracks::CLI.start([]) }
+    library('A/01 Title.m4a')
+    status, out, = start
 
     assert_equal(0, status)
-    assert_match(/\[DRY RUN\] Start!/, out)
-    assert_equal [
-      './test/Artist/Album1/1-01 Title.m4a',
-      './test/Artist/Album1/2-01 Title.m4a',
-      './test/Artist/Album2/01 Title.m4a',
-      './test/Artist/Album2/02 Title.m4a',
-      './test/Artist/Album3/01 Title.mp3'
-    ], Dir[File.join(base_dir, '**', '*.*')]
+    assert_equal(<<~OUT, out)
+      Target extensions are `.m4a`, `.m4p`, `.mp3`, `.mp4`
+      ========== [DRY RUN] Total Target File Count: 1 ==========
+      ========== [DRY RUN] Renaming: `A/01 Title.m4a` => `A/01_Title.m4a` ==========
+      ========== [DRY RUN] Done! Total Rename Count: 1 ==========
+    OUT
+    assert_equal ['A/01 Title.m4a'], tree.keys
   end
 
-  def test_execution_mode_with_specific_delimiter
-    status = nil
-    out, _err = capture_io do
-      status = SpreenTracks::CLI.start(['--delimiter', '-', '--mode', 'e'])
-    end
+  def test_naming_options
+    library('A/01 T?.m4a', 'A/02 T.mp3', 'A/03 T.mp4')
+    status, = start('--extension', '.m4a,.mp3', '--delimiter', '-', '--keep-characters', '--mode', 'e')
 
     assert_equal(0, status)
-    assert_match(/\[EXECUTION\] Done!/, out)
-    assert_equal [
-      './test/Artist/Album1/Disc1/01-Title.m4a',
-      './test/Artist/Album1/Disc2/01-Title.m4a',
-      './test/Artist/Album2/01-Title.m4a',
-      './test/Artist/Album2/02-Title.m4a',
-      './test/Artist/Album3/01 Title.mp3'
-    ], Dir[File.join(base_dir, '**', '*.*')]
+    assert_equal ['A/01-T?.m4a', 'A/02-T.mp3', 'A/03 T.mp4'], tree.keys.sort
   end
 
-  def test_extension_option
-    status = nil
-    out, _err = capture_io { status = SpreenTracks::CLI.start(['--extension', '.mp3']) }
+  def test_nothing_to_rename
+    library('A/01_Title.m4a')
+    status, out, = start('--mode', 'e')
 
     assert_equal(0, status)
-    assert_match(/Target extension is `\.mp3`/, out)
+    assert_match(/\[EXECUTION\] Nothing to Rename/, out)
   end
 
-  def test_invalid_mode
-    status = nil
-    _out, err = capture_io { status = SpreenTracks::CLI.start(['--mode', 'a']) }
+  def test_conflict
+    library('A/01 Title.m4a', 'A/01_Title.m4a')
+    status, _out, err = start
 
     assert_equal(1, status)
-    assert_match(/invalid argument/, err)
+    assert_match(/the target already exists/, err)
+  end
+
+  def test_plan_and_undo
+    library('A/x.m4a')
+    File.write('plan.tsv', "A/x.m4a\tB/y.m4a\n")
+    status, = start('--plan', 'plan.tsv', '--mode', 'e')
+
+    assert_equal [0, ['B/y.m4a']], [status, tree.keys]
+
+    status, = start('--undo', logs.fetch(0), '--mode', 'e')
+
+    assert_equal [0, ['A/x.m4a']], [status, tree.keys]
+  end
+
+  def test_missing_plan
+    status, _out, err = start('--plan', 'none.tsv')
+
+    assert_equal(1, status)
+    assert_match(/none\.tsv/, err)
+  end
+
+  def test_invalid_arguments
+    [['--mode', 'a'], ['--plan', 'a', '--undo', 'b']].each do |argv|
+      status, _out, err = start(*argv)
+
+      assert_equal(1, status)
+      assert_match(/invalid/, err)
+    end
   end
 
   def test_version
-    status = nil
-    out, _err = capture_io { status = SpreenTracks::CLI.start(['--version']) }
+    status, out, = start('--version')
 
     assert_equal(0, status)
     assert_equal("#{SpreenTracks::VERSION}\n", out)
   end
 
   def test_help
-    status = nil
-    out, _err = capture_io { status = SpreenTracks::CLI.start(['--help']) }
+    status, out, = start('--help')
 
     assert_equal(0, status)
     assert_match(/Usage: track-delimiter \[options\]/, out)
@@ -83,16 +88,11 @@ class CLITest < Minitest::Test
 
   private
 
-  attr_reader :base_dir
-
-  # @rbs return: Array[String]
-  def fixture_paths
-    [
-      File.join(base_dir, 'Album1', '1-01 Title.m4a'),
-      File.join(base_dir, 'Album1', '2-01 Title.m4a'),
-      File.join(base_dir, 'Album2', '01 Title.m4a'),
-      File.join(base_dir, 'Album2', '02 Title.m4a'),
-      File.join(base_dir, 'Album3', '01 Title.mp3')
-    ]
+  # @rbs *argv: String
+  # @rbs return: [Integer, String, String]
+  def start(*argv)
+    status   = 1
+    out, err = capture_io { status = SpreenTracks::CLI.start(argv) }
+    [status, out, err]
   end
 end

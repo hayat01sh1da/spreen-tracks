@@ -13,6 +13,14 @@ Layout/LeadingCommentSpace:
   # `#: Type` trailing comments are rbs-inline annotations, not prose.
   AllowRBSInlineAnnotation: true
 
+Metrics/AbcSize:
+  Exclude:
+    - test/**/*
+
+Metrics/ClassLength:
+  Exclude:
+    - test/**/*
+
 Metrics/MethodLength:
   # Test methods carry full before/after filename fixtures.
   Exclude:
