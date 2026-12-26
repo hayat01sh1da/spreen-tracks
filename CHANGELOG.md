@@ -7,6 +7,10 @@ One repository hosts two packages, so releases are tagged per ecosystem (`ruby-v
 
 ## Unreleased
 
+### 1. Changed
+
+- The `Release - RubyGem` workflow declares the `rubygems` environment, so gem releases are listed under the GitHub deployments like the PyPI ones.
+
 ## [1.0.0] - 2026-12-26
 
 `track-delimiter` now plans, checks, logs and verifies every rename, and covers all the file types iTunes handles. The new defaults rename more than 0.1.2 did, so look at the dry run before the first `--mode e`.
