@@ -10,7 +10,8 @@
 
 <img src="./assets/spreen-tracks-icon.svg" align="center" width="300" alt="spreen-tracks: an origami falcon stooping from a scattered note into the settled disc across a falcon's-eye stone" />
 
-Renames the music files iTunes imports so the filenames follow one consistent shape: the space after the track number becomes a configurable delimiter, and `N-` disc-number prefixes become `DiscN/` subdirectories.
+Renames music and video files so that they follow one consistent shape: the space after the track number becomes a configurable delimiter, `N-` disc-number prefixes become `DiscN/` subdirectories, and characters Windows does not allow are replaced.  
+Every run is planned and checked for name clashes before the first rename, and logged so that it can be undone.
 
 The tool ships twice with identical behaviour: as the RubyGems gem **`spreen-tracks`** and as the PyPI library **`spreen-tracks`**.  
 Both install the same `track-delimiter` command.
@@ -43,13 +44,11 @@ Run the command inside your music directory — with no options it dry-runs, pri
 ```command
 $ cd ~/Music
 $ track-delimiter
-Target extension is `.m4a`
-========== [DRY RUN] Total File Count to Clean: 4 ==========
-========== [DRY RUN] The delimiters of those files will be replaced with `_` ==========
-========== [DRY RUN] Start! ==========
-========== [DRY RUN] Replacing the delimiter: `./Artist/Album/1-01 Title.m4a` => `./Artist/Album/Disc1/01_Title.m4a` ==========
-========== [DRY RUN] Done! ==========
-========== [DRY RUN] Total Target File Count: 1 ==========
+Target extensions are `.m4a`, `.m4p`, `.mp3`, `.mp4`
+========== [DRY RUN] Total Target File Count: 2 ==========
+========== [DRY RUN] Renaming: `Artist/Album/1-01 Title.m4a` => `Artist/Album/Disc1/01_Title.m4a` ==========
+========== [DRY RUN] Renaming: `Artist/Album/1-02 Title.m4a` => `Artist/Album/Disc1/02_Title.m4a` ==========
+========== [DRY RUN] Done! Total Rename Count: 2 ==========
 ```
 
 When the plan looks right, execute it:
@@ -62,17 +61,46 @@ $ track-delimiter --mode e
 |:-|:-|
 |`Artist/Album/1-01 Title.m4a` |`Artist/Album/Disc1/01_Title.m4a` |
 |`Artist/Album/01 Title.m4a` |`Artist/Album/01_Title.m4a` |
+|`Artist/Album/Disc1(Name)/1-01 Title.m4a` |`Artist/Album/Disc1(Name)/01_Title.m4a` |
+|`Artist/Album～/01 Title.m4a` |`Artist/Album~/01_Title.m4a` |
+
+Close iTunes before renaming: it does not follow renamed files and shows "!" for them.
 
 ## 3. Options
 
 |Option |Default |Description |
 |:-|:-|:-|
-|`--extension EXT` |`.m4a` |Target extension of the files to rename |
+|`--extension EXT,...` |`.m4a,.m4p,.mp3,.mp4` |Target extensions, in any letter case |
 |`--delimiter CHAR` |`_` |Delimiter that replaces the space after the track number |
+|`--keep-characters` |off |Keep the characters that § 3-1 replaces |
+|`--plan FILE` |- |Apply your own list of renames instead of the naming rules |
+|`--undo FILE` |- |Take back the renames recorded in an undo log |
 |`--mode MODE` |`d` |`d` prints the rename plan (dry run); `e` executes it |
 
 Run `track-delimiter --help` for the full flag list; `--version` prints the version.  
 Both packages also expose the logic as a library — see the per-language READMEs in § 4.
+
+### 3-1. Naming Rules
+
+- Only a two-digit track number at the start of the name counts, so `02 Summer of 69 Live.m4a` becomes `02_Summer of 69 Live.m4a`.
+- Track numbers are never renumbered; gaps stay as they are.
+- The full-width `～` (U+FF5E) and `〜` (U+301C) become `~`, and the characters Windows does not allow (`\ / : * ? " < > |`) become `_`, in the names of the files and of the folders they are in.
+- Tags are not read or written.
+
+### 3-2. Safety
+
+- The whole plan is rehearsed first. If any target already exists, nothing is renamed and the command exits with 1. Names that differ only in letter case count as the same name, as they do on Windows and macOS.
+- `--mode e` writes `track-delimiter-undo-<timestamp>.tsv` to the current directory, one line per rename, and checks that each file kept its size.
+- Undo from the same directory, dry run first: `track-delimiter --undo track-delimiter-undo-<timestamp>.tsv`, then again with `--mode e`. An undo writes a log too, so it can be undone itself.
+
+### 3-3. Your Own Plan
+
+`--plan` takes a UTF-8 file with one `before<TAB>after` pair per line, relative to the current directory. The renames run from top to bottom, so list files before the folders they are in.
+
+```command
+$ track-delimiter --plan plan.tsv
+$ track-delimiter --plan plan.tsv --mode e
+```
 
 ## 4. Development
 
