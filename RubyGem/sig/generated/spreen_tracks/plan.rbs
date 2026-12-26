@@ -1,0 +1,44 @@
+# Generated from lib/spreen_tracks/plan.rb with RBS::Inline
+
+module SpreenTracks
+  # Builds the ordered list of `[before, after]` renames: files first, then
+  # folders from the deepest, so that every path is still valid at its turn.
+  module Plan
+    # @rbs paths: Array[String]
+    # @rbs track_name: TrackName
+    # @rbs return: Array[[String, String]]
+    def self.build: (Array[String] paths, TrackName track_name) -> Array[[ String, String ]]
+
+    # Reads `before<TAB>after` lines.
+    # @rbs file: String
+    # @rbs return: Array[[String, String]]
+    def self.load: (String file) -> Array[[ String, String ]]
+
+    # Reads an undo log, whose lines are `after<TAB>before` in the order the
+    # renames were made, as the plan that takes them back.
+    # @rbs file: String
+    # @rbs return: Array[[String, String]]
+    def self.load_undo: (String file) -> Array[[ String, String ]]
+
+    # @rbs line: String
+    # @rbs return: [String, String]?
+    def self.parse: (String line) -> [ String, String ]?
+
+    # @rbs path: String
+    # @rbs track_name: TrackName
+    # @rbs return: String
+    def self.rename_file: (String path, TrackName track_name) -> String
+
+    # @rbs paths: Array[String]
+    # @rbs return: Array[String]
+    def self.folders_of: (Array[String] paths) -> Array[String]
+
+    # @rbs path: String
+    # @rbs return: [String, String]
+    def self.split: (String path) -> [ String, String ]
+
+    # @rbs path: String
+    # @rbs return: bool
+    def self.inside?: (String path) -> bool
+  end
+end

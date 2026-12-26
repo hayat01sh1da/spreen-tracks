@@ -7,10 +7,33 @@ One repository hosts two packages, so releases are tagged per ecosystem (`ruby-v
 
 ## Unreleased
 
-### 1. Changed
+## [1.0.0] - 2026-12-26
 
+`track-delimiter` now plans, checks, logs and verifies every rename, and covers all the file types iTunes handles. The new defaults rename more than 0.1.2 did, so look at the dry run before the first `--mode e`.
+
+### 1. Added
+
+- `--undo FILE`: every `--mode e` run writes `track-delimiter-undo-<timestamp>.tsv` to the current directory, and this option takes those renames back.
+- `--plan FILE`: applies your own `before<TAB>after` renames with the same checks, log and verification.
+- `--keep-characters`: turns the new character replacement off.
+- Disc numbers of two digits (`12-01 Title.m4a`), and files that already are in their `DiscN` or `DiscN(Name)` folder.
+- Library: `Application.apply_plan`, `Application.undo`, and a common `Error` base class (`SpreenTracks::Error` / `spreen_tracks.Error`).
+
+### 2. Changed
+
+- **Breaking:** the default target is `.m4a`, `.m4p`, `.mp3` and `.mp4` instead of `.m4a` only, and extensions match in any letter case. `--extension` accepts a comma-separated list.
+- **Breaking:** full-width tildes become `~`, and characters Windows does not allow become `_`, in the names of files and of the folders they are in.
+- **Breaking:** a name clash stops the run before the first rename, with exit status 1.
+- **Breaking:** a delimiter that cannot be part of a filename is rejected.
+- **Breaking (library):** `Application.run` takes `extensions` (a list) instead of `extension` (a string). `Application.new` / `Application()` takes only `mode` and validates it, so `validate_mode!` / `validate_mode` and `replace` are gone.
+- The output lists only the files that change, with paths no longer starting with `./`.
 - Renamed the GitHub Actions workflows to the job-first naming convention: files `<ecosystem>--<job>.yml` -> `<job>--<ecosystem>.yml` (e.g. `ci--pypi.yml`) and workflow names `<Ecosystem> - <Job>` -> `<Job> - <Ecosystem>` (e.g. `CI - PyPI`), with the README status badges updated to match.
 - The release workflows are now `release--rubygem.yml` and `release--pypi.yml`; the RubyGems and PyPI Trusted Publishers are registered against the new filenames.
+
+### 3. Fixed
+
+- A rename silently overwrote a file that already had the target name.
+- Any two digits followed by a space were rewritten, not only the track number (`02 Summer of 69 Live.m4a` became `02_Summer of 69_Live.m4a`).
 
 ## [0.1.2] - 2026-08-06
 

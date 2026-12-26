@@ -2,7 +2,8 @@
 
 module SpreenTracks
   # Command line interface behind the `track-delimiter` executable:
-  # `track-delimiter [--extension EXT] [--delimiter CHAR] [--mode d|e]`.
+  # `track-delimiter [--extension EXT,...] [--delimiter CHAR] [--keep-characters] [--mode d|e]`,
+  # or `--plan FILE` / `--undo FILE` in place of the naming options.
   class CLI
     MODES: Array[String]
 
@@ -21,16 +22,22 @@ module SpreenTracks
 
     attr_reader argv: Array[String]
 
-    attr_reader extension: String
-
-    attr_reader delimiter: String
+    attr_reader naming: Hash[Symbol, untyped]
 
     attr_reader mode: String
+
+    attr_reader file: String
 
     attr_reader action: Symbol
 
     # @rbs return: Integer
-    def replace_delimiters: () -> Integer
+    def organise: () -> Integer
+
+    # @rbs return: Integer
+    def apply_plan: () -> Integer
+
+    # @rbs return: Integer
+    def undo: () -> Integer
 
     # @rbs return: Integer
     def print_version: () -> Integer
@@ -43,6 +50,15 @@ module SpreenTracks
 
     # @rbs opt: OptionParser
     # @rbs return: void
-    def replacement_options: (OptionParser opt) -> void
+    def naming_options: (OptionParser opt) -> void
+
+    # @rbs opt: OptionParser
+    # @rbs return: void
+    def file_options: (OptionParser opt) -> void
+
+    # @rbs action: Symbol
+    # @rbs file: String
+    # @rbs return: void
+    def select_file: (Symbol action, String file) -> void
   end
 end

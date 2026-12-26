@@ -1,122 +1,112 @@
 # frozen_string_literal: true
 # rbs_inline: enabled
 
-require 'fileutils'
+require_relative 'errors'
+require_relative 'plan'
+require_relative 'renamer'
+require_relative 'snapshot'
+require_relative 'track_name'
 
 module SpreenTracks
-  # Walks the current directory looking for media files with the given extension
-  # and rewrites their filenames so the space delimiter becomes a configurable
-  # character (and `N-` disc prefixes become `DiscN/` subdirectories).
+  # Organises the names of the media files below the current directory: plans
+  # every rename, rehearses the plan to find clashes, and only then applies it.
   class Application
-    class InvalidModeError < StandardError; end
+    class InvalidModeError < Error; end
 
-    # @rbs extension: String
+    EXTENSIONS = %w[.m4a .m4p .mp3 .mp4].freeze #: Array[String]
+
+    # @rbs extensions: Array[String]
     # @rbs delimiter: String
     # @rbs mode: String
+    # @rbs keep_characters: bool
     # @rbs return: void
-    def self.run(extension: '.m4a', delimiter: '_', mode: 'd')
-      instance = new(extension:, delimiter:, mode:)
-      instance.validate_mode!
-      instance.replace
+    def self.run(extensions: EXTENSIONS, delimiter: '_', mode: 'd', keep_characters: false)
+      application = new(mode:)
+      track_name  = TrackName.new(delimiter:, keep_characters:)
+      application.organise(extensions, track_name)
     end
 
-    # @rbs extension: String
-    # @rbs delimiter: String
+    # Applies the renames listed in a file as `before<TAB>after` lines.
+    # @rbs file: String
     # @rbs mode: String
     # @rbs return: void
-    def initialize(extension: '.m4a', delimiter: '_', mode: 'd')
-      @paths     = Dir[File.join('.', '**', "*#{extension}")]
-      @extension = extension
-      @delimiter = delimiter
-      @mode      = mode
+    def self.apply_plan(file, mode: 'd')
+      new(mode:).rename(Plan.load(file))
     end
 
+    # Takes back the renames recorded in an undo log.
+    # @rbs file: String
+    # @rbs mode: String
     # @rbs return: void
-    def replace
-      puts "Target extension is `#{extension}`"
-      return announce_empty if paths.empty?
-
-      announce_start
-      apply_renames
-      announce_finish
+    def self.undo(file, mode: 'd')
+      new(mode:).rename(Plan.load_undo(file), undo: true)
     end
 
+    # @rbs mode: String
     # @rbs return: void
-    def validate_mode!
-      case mode
-      when 'd', 'e'
-        nil
-      else
+    def initialize(mode: 'd')
+      unless %w[d e].include?(mode)
         raise InvalidModeError, "#{mode} is invalid mode. Provide either `d`(default) or `e`."
       end
+
+      @mode     = mode
+      @snapshot = Snapshot.new
+    end
+
+    # @rbs extensions: Array[String]
+    # @rbs track_name: TrackName
+    # @rbs return: void
+    def organise(extensions, track_name)
+      paths = snapshot.media_files(extensions)
+      puts "Target extensions are #{extensions.map { |extension| "`#{extension}`" }.join(', ')}"
+      announce "Total Target File Count: #{paths.length}"
+      rename(Plan.build(paths, track_name))
+    end
+
+    # @rbs renames: Array[[String, String]]
+    # @rbs undo: bool
+    # @rbs return: void
+    def rename(renames, undo: false)
+      return announce('Nothing to Rename') if renames.empty?
+
+      renames.each { |before, after| announce "Renaming: `#{before}` => `#{after}`" }
+      rehearse!(renames)
+      apply(renames, undo:) if mode == 'e'
+      announce "Done! Total Rename Count: #{renames.length}"
     end
 
     private
 
-    attr_reader :paths, :extension, :delimiter, :mode
+    attr_reader :mode #: String
+    attr_reader :snapshot #: Snapshot
 
+    # @rbs renames: Array[[String, String]]
     # @rbs return: void
-    def announce_empty
-      puts "========== [#{exec_mode}] No #{extension} Remains =========="
-    end
-
-    # @rbs return: void
-    def announce_start
-      puts "========== [#{exec_mode}] Total File Count to Clean: #{paths.length} =========="
-      puts "========== [#{exec_mode}] The delimiters of those files will be replaced with `#{delimiter}` =========="
-      puts "========== [#{exec_mode}] Start! =========="
-    end
-
-    # @rbs return: void
-    def announce_finish
-      puts "========== [#{exec_mode}] Done! =========="
-      puts "========== [#{exec_mode}] Total Target File Count: #{paths.length} =========="
-    end
-
-    # @rbs return: void
-    def apply_renames
-      file_conversion_map.each do |before, after|
-        puts "========== [#{exec_mode}] Replacing the delimiter: `#{before}` => `#{after}` =========="
-        rename(before, after) if mode == 'e'
+    def rehearse!(renames)
+      conflicts = renames.filter_map do |before, after|
+        reason = "#{before}#{after}".match?(/[\t\r\n]/) ? 'the name has a tab or a line break' : nil
+        reason ||= snapshot.rename(before, after)
+        "- `#{before}` => `#{after}`: #{reason}" if reason
       end
+      return if conflicts.empty?
+
+      raise ConflictError, "Nothing was renamed because of #{conflicts.length} conflict(s):\n#{conflicts.join("\n")}"
     end
 
-    # @rbs before: String
-    # @rbs after: String
+    # @rbs renames: Array[[String, String]]
+    # @rbs undo: bool
     # @rbs return: void
-    def rename(before, after)
-      FileUtils.mkdir_p(File.dirname(after)) if after.match?(%r{Disc\d{1}/})
-      FileUtils.mv(before, after) if before != after
+    def apply(renames, undo:)
+      renamer = Renamer.new
+      announce "Undo Log: `#{renamer.log_path}`"
+      renamer.apply(renames)
+      renamer.remove_empty_discs(renames) if undo
     end
 
-    # @rbs return: Hash[String, String]
-    def file_conversion_map
-      @file_conversion_map ||= paths.to_h { |path| [path, after(path)] }
-    end
-
-    # @rbs path: String
-    # @rbs return: String
-    def after(path)
-      elements     = path.split('/')
-      elements[-1] = rewrite_filename(elements.last)
-      elements.join('/')
-    end
-
-    # @rbs filename: String
-    # @rbs return: String
-    def rewrite_filename(filename)
-      unless filename.match?(/^\d{1}-/)
-        return filename.gsub(/(?<track_number>\d{2})\s/, "\\k<track_number>#{delimiter}")
-      end
-
-      filename
-        .gsub(/^(?<disc_number>\d{1})-/, 'Disc\k<disc_number>/')
-        .gsub(%r{(?<disc_number>Disc\d{1})/(?<track_number>\d{2})\s}, "\\k<disc_number>/\\k<track_number>#{delimiter}")
-    end
-
-    # @rbs return: String
-    def exec_mode
-      @exec_mode ||= mode == 'e' ? 'EXECUTION' : 'DRY RUN'
+    # @rbs message: String
+    # @rbs return: void
+    def announce(message)
+      puts "========== [#{mode == 'e' ? 'EXECUTION' : 'DRY RUN'}] #{message} =========="
     end
   end
 end

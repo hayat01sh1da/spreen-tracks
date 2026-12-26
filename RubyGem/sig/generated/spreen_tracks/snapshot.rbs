@@ -1,0 +1,51 @@
+# Generated from lib/spreen_tracks/snapshot.rb with RBS::Inline
+
+module SpreenTracks
+  # The paths below the current directory, held in memory so that a whole plan
+  # can be rehearsed, each rename seeing the outcome of the ones before it.
+  class Snapshot
+    # @rbs return: void
+    def initialize: () -> void
+
+    # Visible files with one of the extensions, sorted.
+    # @rbs extensions: Array[String]
+    # @rbs return: Array[String]
+    def media_files: (Array[String] extensions) -> Array[String]
+
+    # Rehearses one rename. Returns the reason why it is impossible, if any.
+    # @rbs before: String
+    # @rbs after: String
+    # @rbs return: String?
+    def rename: (String before, String after) -> String?
+
+    private
+
+    attr_reader folders: Hash[String, bool]
+
+    attr_reader folded: Hash[String, Integer]
+
+    # @rbs before: String
+    # @rbs after: String
+    # @rbs return: String?
+    def obstacle: (String before, String after) -> String?
+
+    # @rbs path: String
+    # @rbs folder: bool
+    # @rbs return: void
+    def add: (String path, bool folder) -> void
+
+    # @rbs path: String
+    # @rbs return: Hash[String, bool]
+    def remove: (String path) -> Hash[String, bool]
+
+    # Windows and macOS treat names that differ only in case or in Unicode
+    # normalisation as the same name, so they clash everywhere.
+    # @rbs path: String
+    # @rbs return: String
+    def fold: (String path) -> String
+
+    # @rbs path: String
+    # @rbs return: Array[String]
+    def ancestors: (String path) -> Array[String]
+  end
+end

@@ -7,7 +7,8 @@ require_relative 'application'
 
 module SpreenTracks
   # Command line interface behind the `track-delimiter` executable:
-  # `track-delimiter [--extension EXT] [--delimiter CHAR] [--mode d|e]`.
+  # `track-delimiter [--extension EXT,...] [--delimiter CHAR] [--keep-characters] [--mode d|e]`,
+  # or `--plan FILE` / `--undo FILE` in place of the naming options.
   class CLI
     MODES = %w[d e].freeze #: Array[String]
 
@@ -20,18 +21,18 @@ module SpreenTracks
     # @rbs argv: Array[String]
     # @rbs return: void
     def initialize(argv)
-      @argv      = argv.dup
-      @extension = '.m4a'
-      @delimiter = '_'
-      @mode      = 'd'
-      @action    = :replace_delimiters
+      @argv   = argv.dup
+      @naming = {} #: Hash[Symbol, untyped]
+      @mode   = 'd'
+      @file   = ''
+      @action = :organise
     end
 
     # @rbs return: Integer
     def run
       parser.parse!(argv)
       __send__(action)
-    rescue Application::InvalidModeError, OptionParser::ParseError => e
+    rescue Error, OptionParser::ParseError, SystemCallError => e
       warn e.message
       1
     end
@@ -39,14 +40,26 @@ module SpreenTracks
     private
 
     attr_reader :argv #: Array[String]
-    attr_reader :extension #: String
-    attr_reader :delimiter #: String
+    attr_reader :naming #: Hash[Symbol, untyped]
     attr_reader :mode #: String
+    attr_reader :file #: String
     attr_reader :action #: Symbol
 
     # @rbs return: Integer
-    def replace_delimiters
-      Application.run(extension:, delimiter:, mode:)
+    def organise
+      Application.run(**naming, mode:)
+      0
+    end
+
+    # @rbs return: Integer
+    def apply_plan
+      Application.apply_plan(file, mode:)
+      0
+    end
+
+    # @rbs return: Integer
+    def undo
+      Application.undo(file, mode:)
       0
     end
 
@@ -65,7 +78,10 @@ module SpreenTracks
     # @rbs return: OptionParser
     def parser
       @parser ||= OptionParser.new('Usage: track-delimiter [options]') do |opt|
-        replacement_options(opt)
+        naming_options(opt)
+        file_options(opt)
+        opt.on('--mode MODE', MODES,
+               "Execution mode (#{MODES.join(' or ')}, default: d for dry run; e executes)") { |value| @mode = value }
         opt.on('--version', 'Print the version') { @action = :print_version }
         opt.on('-h', '--help', 'Print this help') { @action = :print_help }
       end
@@ -73,17 +89,38 @@ module SpreenTracks
 
     # @rbs opt: OptionParser
     # @rbs return: void
-    def replacement_options(opt)
-      opt.on('--extension EXT', 'Target extension of the files to rename (default: .m4a)') do |value|
-        @extension = value
+    def naming_options(opt)
+      opt.on('--extension EXT,...', Array,
+             "Target extensions (default: #{Application::EXTENSIONS.join(',')})") do |value|
+        naming[:extensions] = value
       end
       opt.on('--delimiter CHAR', 'Delimiter that replaces the space after the track number (default: _)') do |value|
-        @delimiter = value
+        naming[:delimiter] = value
       end
-      opt.on('--mode MODE', MODES,
-             "Execution mode (#{MODES.join(' or ')}, default: d for dry run; e executes)") do |value|
-        @mode = value
+      opt.on('--keep-characters', 'Keep full-width tildes and characters Windows does not allow') do
+        naming[:keep_characters] = true
       end
+    end
+
+    # @rbs opt: OptionParser
+    # @rbs return: void
+    def file_options(opt)
+      opt.on('--plan FILE', 'Apply the `before<TAB>after` renames listed in FILE instead') do |value|
+        select_file(:apply_plan, value)
+      end
+      opt.on('--undo FILE', 'Take back the renames recorded in the undo log FILE instead') do |value|
+        select_file(:undo, value)
+      end
+    end
+
+    # @rbs action: Symbol
+    # @rbs file: String
+    # @rbs return: void
+    def select_file(action, file)
+      raise OptionParser::InvalidOption, '--plan and --undo cannot be combined' unless self.file.empty?
+
+      @action = action
+      @file   = file
     end
   end
 end

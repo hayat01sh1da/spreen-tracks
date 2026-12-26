@@ -1,0 +1,36 @@
+# Generated from test/library_helper.rb with RBS::Inline
+
+# Runs each test in a temporary current directory.
+# @rbs module-self Minitest::Test
+module LibraryHelper : Minitest::Test
+  # @rbs return: void
+  def setup: () -> void
+
+  # @rbs return: void
+  def teardown: () -> void
+
+  private
+
+  # Creates the files, each holding its own path.
+  # @rbs *paths: String
+  # @rbs return: void
+  def library: (*String paths) -> void
+
+  # Runs the block in a library of its own.
+  # @rbs *paths: String
+  # @rbs &block: () -> void
+  # @rbs return: void
+  def within_library: (*String paths) { () -> void } -> void
+
+  # @rbs error: singleton(StandardError)
+  # @rbs &block: () -> void
+  # @rbs return: void
+  def assert_raises_silently: (singleton(StandardError) error) { () -> void } -> void
+
+  # Reads the files back as `{ path => path it was created at }`.
+  # @rbs return: Hash[String, String]
+  def tree: () -> Hash[String, String]
+
+  # @rbs return: Array[String]
+  def logs: () -> Array[String]
+end

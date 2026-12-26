@@ -1,17 +1,21 @@
 # Generated from test/cli_test.rb with RBS::Inline
 
 class CLITest < Minitest::Test
-  def setup: () -> untyped
-
-  def teardown: () -> untyped
+  include LibraryHelper
 
   def test_dry_run_by_default: () -> untyped
 
-  def test_execution_mode_with_specific_delimiter: () -> untyped
+  def test_naming_options: () -> untyped
 
-  def test_extension_option: () -> untyped
+  def test_nothing_to_rename: () -> untyped
 
-  def test_invalid_mode: () -> untyped
+  def test_conflict: () -> untyped
+
+  def test_plan_and_undo: () -> untyped
+
+  def test_missing_plan: () -> untyped
+
+  def test_invalid_arguments: () -> untyped
 
   def test_version: () -> untyped
 
@@ -19,8 +23,7 @@ class CLITest < Minitest::Test
 
   private
 
-  attr_reader base_dir: untyped
-
-  # @rbs return: Array[String]
-  def fixture_paths: () -> Array[String]
+  # @rbs *argv: String
+  # @rbs return: [Integer, String, String]
+  def start: (*String argv) -> [ Integer, String, String ]
 end
