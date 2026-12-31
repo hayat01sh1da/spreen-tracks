@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "spreen-tracks"
-version = "1.0.0"
+version = "1.0.1"
 description = "Organise music filenames safely: configurable delimiter, DiscN folders, clash checks and undo."
 readme = "README.md"
 license = "MIT"
