@@ -1,6 +1,6 @@
 {
   "name": "spreen-tracks",
-  "version": "0.0.0",
+  "version": "1.0.0",
   "description": "Spreen your music library: rename tracks and albums into one consistent shape, checked first and undoable.",
   "keywords": [
     "cli",
