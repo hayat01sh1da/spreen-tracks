@@ -4,4 +4,7 @@
  * folders into one consistent shape, checking for clashes first and logging
  * every rename so that it can be undone.
  */
+export {
+  ConflictError, InvalidDelimiterError, InvalidPlanError, SpreenTracksError, VerificationError,
+} from './errors.ts';
 export { VERSION } from './version.ts';
