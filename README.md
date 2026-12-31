@@ -1,3 +1,4 @@
+[![Actions Status: CI - npm](https://github.com/hayat01sh1da/spreen-tracks/workflows/CI%20-%20npm/badge.svg)](https://github.com/hayat01sh1da/spreen-tracks/actions?query=workflow%3A%22CI%20-%20npm%22)
 [![Actions Status: CI - PyPI](https://github.com/hayat01sh1da/spreen-tracks/workflows/CI%20-%20PyPI/badge.svg)](https://github.com/hayat01sh1da/spreen-tracks/actions?query=workflow%3A%22CI%20-%20PyPI%22)
 [![Actions Status: CI - RubyGem](https://github.com/hayat01sh1da/spreen-tracks/workflows/CI%20-%20RubyGem/badge.svg)](https://github.com/hayat01sh1da/spreen-tracks/actions?query=workflow%3A%22CI%20-%20RubyGem%22)
 [![Actions Status: CodeQL](https://github.com/hayat01sh1da/spreen-tracks/workflows/CodeQL/badge.svg)](https://github.com/hayat01sh1da/spreen-tracks/actions?query=workflow%3A%22CodeQL%22)
@@ -14,8 +15,8 @@
 Renames music and video files so that they follow one consistent shape: the space after the track number becomes a configurable delimiter, `N-` disc-number prefixes become `DiscN/` subdirectories, and characters Windows does not allow are replaced.  
 Every run is planned and checked for name clashes before the first rename, and logged so that it can be undone.
 
-The tool ships twice with identical behaviour: as the RubyGems gem **`spreen-tracks`** and as the PyPI library **`spreen-tracks`**.  
-Both install the same `track-delimiter` command.
+The tool ships three times with identical behaviour: as the RubyGems gem, the PyPI library and the npm package **`spreen-tracks`**.  
+All of them install the same `track-delimiter` command.
 
 ## 1. Origin of the Name
 
@@ -27,7 +28,7 @@ spreen-tracks is part of the `spreen-*` toolchain ([spreen-wiki](https://github.
 
 ## 2. Quickstart
 
-Install one of the two implementations:
+Install one of the three implementations:
 
 ```command
 $ gem install spreen-tracks
@@ -38,6 +39,10 @@ $ pipx install spreen-tracks
 ```
 
 (`pip install spreen-tracks` works too if you prefer managing the environment yourself.)
+
+```command
+$ npm install --global spreen-tracks
+```
 
 iTunes provides no user interface to control the delimiter when importing songs from CDs: files land as `Artist/Album/1-01 Title.m4a`, where the `1-` prefix is the disc number.  
 Run the command inside your music directory — with no options it dry-runs, printing every rename it would perform without touching a file:
@@ -79,7 +84,7 @@ Close iTunes before renaming: it does not follow renamed files and shows "!" for
 |`--mode MODE` |`d` |`d` prints the rename plan (dry run); `e` executes it |
 
 Run `track-delimiter --help` for the full flag list; `--version` prints the version.  
-Both packages also expose the logic as a library — see the per-language READMEs in § 4.
+All packages also expose the logic as a library — see the per-language READMEs in § 4.
 
 ### 3-1. Naming Rules
 
@@ -108,4 +113,5 @@ $ track-delimiter --plan plan.tsv --mode e
 - Common environment: WSL (Ubuntu 25.10)
 - [Ruby implementation](./RubyGem/README.md) — gem sources under [./RubyGem/](./RubyGem/)
 - [Python implementation](./PyPI/README.md) — package sources under [./PyPI/](./PyPI/)
+- [Node.js implementation](./npm/README.md) — package sources under [./npm/](./npm/)
 - Release notes live in [CHANGELOG.md](./CHANGELOG.md)
