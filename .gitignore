@@ -11,3 +11,8 @@ PyPI/**/.pytest_cache/
 PyPI/**/.mypy_cache/
 PyPI/dist/
 PyPI/**/*.egg-info/
+
+# Node.js
+npm/*.tgz
+npm/dist/
+npm/node_modules/
