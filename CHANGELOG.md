@@ -10,6 +10,7 @@ One repository hosts two packages, so releases are tagged per ecosystem (`ruby-v
 ### 1. Changed
 
 - The `Release - RubyGem` workflow declares the `rubygems` environment, so gem releases are listed under the GitHub deployments like the PyPI ones.
+- The daily workflows run [`runtime-and-dependency-bump-action`](https://github.com/hayat01sh1da/runtime-and-dependency-bump-action) instead of the shell scripts under `.github/scripts/`, which are removed.
 
 ## [1.0.0] - 2026-12-26
 
