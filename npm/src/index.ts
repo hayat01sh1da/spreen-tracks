@@ -6,6 +6,7 @@
  */
 export { Application, InvalidModeError } from './application.ts';
 export type { NamingOptions, RunOptions } from './application.ts';
+export { CLI } from './cli.ts';
 export {
   ConflictError, InvalidDelimiterError, InvalidPlanError, SpreenTracksError, VerificationError,
 } from './errors.ts';
