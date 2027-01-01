@@ -1,0 +1,15 @@
+# Generated from test/store_test.rb with RBS::Inline
+
+class StoreTest < Minitest::Test
+  include StoreHelper
+
+  def test_lookup: () -> untyped
+
+  def test_batches: () -> untyped
+
+  def test_nothing_to_look_up: () -> untyped
+
+  def test_invalid_locale: () -> untyped
+
+  def test_unreadable_answer: () -> untyped
+end
