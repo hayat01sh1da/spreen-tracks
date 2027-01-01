@@ -44,9 +44,9 @@ def _build_parser() -> argparse.ArgumentParser:
 
 def _run(args: argparse.Namespace) -> None:
     if args.plan is not None:
-        Application.apply_plan(args.plan, mode=args.mode)
+        Application.apply_plan(file=args.plan, mode=args.mode)
     elif args.undo is not None:
-        Application.undo(args.undo, mode=args.mode)
+        Application.undo(file=args.undo, mode=args.mode)
     else:
         Application.run(extensions=args.extension.split(','),
                         delimiter=args.delimiter, mode=args.mode,
