@@ -23,7 +23,7 @@ Run the command inside your music directory — with no options it dry-runs, pri
 
 ```command
 $ cd ~/Music
-$ track-delimiter
+$ spreen-tracks
 Target extensions are `.m4a`, `.m4p`, `.mp3`, `.mp4`
 ========== [DRY RUN] Total Target File Count: 2 ==========
 ========== [DRY RUN] Renaming: `Artist/Album/1-01 Title.m4a` => `Artist/Album/Disc1/01_Title.m4a` ==========
@@ -34,10 +34,14 @@ Target extensions are `.m4a`, `.m4p`, `.mp3`, `.mp4`
 When the plan looks right, execute it with `--mode e`. The run writes an undo log to the current directory:
 
 ```command
-$ track-delimiter --mode e
-$ track-delimiter --extension .mp3,.mp4 --delimiter - --mode e
-$ track-delimiter --undo track-delimiter-undo-<timestamp>.tsv --mode e
+$ spreen-tracks --mode e
+$ spreen-tracks --extension .mp3,.mp4 --delimiter - --mode e
+$ spreen-tracks --locale ja_JP --mode e
+$ spreen-tracks --undo track-delimiter-undo-<timestamp>.tsv --mode e
 ```
+
+From top to bottom: rename, rename `.mp3` and `.mp4` files as `01-Title.mp3`, use the Japanese names of downloaded songs, and undo a run.  
+The former command name, `track-delimiter`, still works.
 
 All options, naming rules and safety checks are described in the [project README](https://github.com/hayat01sh1da/spreen-tracks#3-options).
 
@@ -48,8 +52,9 @@ from spreen_tracks import Application
 
 Application.run()                                        # dry run
 Application.run(extensions=['.mp3'], mode='e')           # execute the renames
-Application.apply_plan('plan.tsv', mode='e')             # apply your own renames
-Application.undo('track-delimiter-undo-….tsv', mode='e')
+Application.run(locale='ja_JP', mode='e')                # use the iTunes names of a country
+Application.apply_plan(file='plan.tsv', mode='e')        # apply your own renames
+Application.undo(file='track-delimiter-undo-….tsv', mode='e')
 ```
 
 Deliberate errors, such as a name clash, descend from `spreen_tracks.Error`.
@@ -62,12 +67,15 @@ $ pytest
 platform linux -- Python 3.15.3, pytest-9.1.1, pluggy-1.6.0
 rootdir: spreen-tracks/PyPI
 configfile: pyproject.toml
-collected 48 items
+collected 78 items
 
-test/test_application.py .......................................         [ 81%]
-test/test_cli.py .........                                              [100%]
+test/test_application.py .........................................       [ 52%]
+test/test_cli.py ...........                                             [ 66%]
+test/test_localiser.py ..........                                        [ 79%]
+test/test_store.py ..........                                            [ 92%]
+test/test_tags.py ......                                                 [100%]
 
-============================== 48 passed in 0.13s ==============================
+============================== 78 passed in 0.13s ==============================
 ```
 
 ## 5. Static Code Analysis
@@ -82,7 +90,7 @@ $ autopep8 --in-place --aggressive --aggressive --recursive .
 
 ```command
 $ mypy .
-Success: no issues found in 11 source files
+Success: no issues found in 17 source files
 ```
 
 ## 7. Build
