@@ -1,8 +1,8 @@
 import { InvalidDelimiterError } from './errors.ts';
 
-const FULL_WIDTH_TILDES = /[\uFF5E\u301C]/g;
+export const FULL_WIDTH_TILDES = /[\uFF5E\u301C]/g;
 // eslint-disable-next-line no-control-regex
-const FORBIDDEN = /[\\/:*?"<>|\u0000-\u001F]/g;
+export const FORBIDDEN = /[\\/:*?"<>|\u0000-\u001F]/g;
 const TRACK = /^(?:(\d{1,2})-)?(\d{2})[ \t\r\n\f\v]/;
 
 export interface TrackNameOptions {
