@@ -7,8 +7,8 @@ require_relative 'application'
 
 module SpreenTracks
   # Command line interface behind the `track-delimiter` executable:
-  # `track-delimiter [--extension EXT,...] [--delimiter CHAR] [--keep-characters] [--mode d|e]`,
-  # or `--plan FILE` / `--undo FILE` in place of the naming options.
+  # `track-delimiter [--extension EXT,...] [--delimiter CHAR] [--keep-characters]
+  # [--locale LOCALE] [--mode d|e]`, or `--plan FILE` / `--undo FILE` in place of the naming options.
   class CLI
     MODES = %w[d e].freeze #: Array[String]
 
@@ -79,6 +79,7 @@ module SpreenTracks
     def parser
       @parser ||= OptionParser.new('Usage: track-delimiter [options]') do |opt|
         naming_options(opt)
+        locale_option(opt)
         file_options(opt)
         opt.on('--mode MODE', MODES,
                "Execution mode (#{MODES.join(' or ')}, default: d for dry run; e executes)") { |value| @mode = value }
@@ -99,6 +100,14 @@ module SpreenTracks
       end
       opt.on('--keep-characters', 'Keep full-width tildes and characters Windows does not allow') do
         naming[:keep_characters] = true
+      end
+    end
+
+    # @rbs opt: OptionParser
+    # @rbs return: void
+    def locale_option(opt)
+      opt.on('--locale LOCALE', 'Rename downloaded songs to their iTunes names in LOCALE, such as ja_JP') do |value|
+        naming[:locale] = value
       end
     end
 

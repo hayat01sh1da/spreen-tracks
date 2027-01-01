@@ -1,10 +1,10 @@
 # frozen_string_literal: true
 # rbs_inline: enabled
 
-require_relative 'library_helper'
+require_relative 'store_helper'
 
 class CLITest < Minitest::Test
-  include LibraryHelper
+  include StoreHelper
 
   def test_dry_run_by_default
     library('A/01 Title.m4a')
@@ -26,6 +26,14 @@ class CLITest < Minitest::Test
 
     assert_equal(0, status)
     assert_equal ['A/01-T?.m4a', 'A/02-T.mp3', 'A/03 T.mp4'], tree.keys.sort
+  end
+
+  def test_locale
+    song('01 Sky_ Blue.m4p')
+    status, out, = start('--locale', 'ja_JP')
+
+    assert_equal(0, status)
+    assert_match(/Renaming: `01 Sky_ Blue\.m4p` => `01_\u7A7A~_\.m4p`/, out)
   end
 
   def test_nothing_to_rename
