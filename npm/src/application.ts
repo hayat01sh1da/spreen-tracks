@@ -76,7 +76,7 @@ export class Application {
     const conflicts = renames.flatMap(([before, after]) => {
       const reason = /[\t\r\n]/.test(`${before}${after}`)
         ? 'the name has a tab or a line break'
-        : this.#snapshot.rename(before, after);
+        : this.#snapshot.rename({ before, after });
       return reason ? [`- \`${before}\` => \`${after}\`: ${reason}`] : [];
     });
     if (conflicts.length === 0) return;
