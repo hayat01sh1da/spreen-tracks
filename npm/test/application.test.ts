@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import { existsSync, writeFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { Application, ConflictError, InvalidDelimiterError, InvalidModeError, InvalidPlanError } from '../src/index.ts';
-import { library, logs, StringOutput, tree, useLibrary, withinLibrary } from './helper.ts';
+import { library, logs, song, StringOutput, tree, useLibrary, withinLibrary } from './helper.ts';
+import { offer, useStore } from './store-helper.ts';
 
 const NAMES = {
   'A/01 Title.m4a': 'A/01_Title.m4a',
@@ -36,6 +37,7 @@ const IMPOSSIBLE_PLANS = ['A/none.m4a\tA/y.m4a', 'A\tA/B', 'A/x.m4a\tA/y.m4a/x.m
 const io = new StringOutput();
 
 useLibrary();
+useStore();
 
 test('an unknown mode is refused', () => {
   assert.throws(() => { Application.run({ mode: 'a', io }); }, (error) => {
@@ -98,11 +100,11 @@ test('undo', () => {
   Application.run({ mode: 'e', io });
   const after = tree();
   const [log = ''] = logs();
-  Application.undo(log, { io });
+  Application.undo({ file: log, io });
 
   assert.deepEqual(tree(), after);
 
-  Application.undo(log, { mode: 'e', io });
+  Application.undo({ file: log, mode: 'e', io });
 
   assert.deepEqual(tree(), before);
   assert.ok(!existsSync('A\u301C/B\u301C/Disc1'));
@@ -113,8 +115,8 @@ test('redo', () => {
   Application.run({ mode: 'e', io });
   const after = tree();
   const [log = ''] = logs();
-  Application.undo(log, { mode: 'e', io });
-  Application.undo(logs().find((path) => path !== log) ?? '', { mode: 'e', io });
+  Application.undo({ file: log, mode: 'e', io });
+  Application.undo({ file: logs().find((path) => path !== log) ?? '', mode: 'e', io });
 
   assert.deepEqual(tree(), after);
 });
@@ -123,7 +125,7 @@ test('a plan', () => {
   library('A/x.m4a', 'A/y.m4a');
   // The second line takes the name the first one frees; the last one changes only the case
   writeFileSync('plan.tsv', '\uFEFFA/x.m4a\tNew/z.m4a\r\n./A/y.m4a\tA/x.m4a\r\nA\ta\r\n');
-  Application.applyPlan('plan.tsv', { mode: 'e', io });
+  Application.applyPlan({ file: 'plan.tsv', mode: 'e', io });
 
   assert.deepEqual(tree(), { 'New/z.m4a': 'A/x.m4a', 'a/x.m4a': 'A/y.m4a' });
 });
@@ -132,7 +134,7 @@ test('an invalid plan', () => {
   library('A/x.m4a');
   writeFileSync('plan.tsv', 'A/x.m4a\t../x.m4a');
 
-  assert.throws(() => { Application.applyPlan('plan.tsv', { mode: 'e', io }); }, InvalidPlanError);
+  assert.throws(() => { Application.applyPlan({ file: 'plan.tsv', mode: 'e', io }); }, InvalidPlanError);
   assert.deepEqual(Object.keys(tree()), ['A/x.m4a']);
 });
 
@@ -140,8 +142,31 @@ test('an impossible plan', () => {
   library('A/x.m4a', 'A/y.m4a');
   for (const line of IMPOSSIBLE_PLANS) {
     writeFileSync('plan.tsv', line);
-    assert.throws(() => { Application.applyPlan('plan.tsv', { mode: 'e', io }); }, ConflictError, line);
+    assert.throws(() => { Application.applyPlan({ file: 'plan.tsv', mode: 'e', io }); }, ConflictError, line);
   }
 
   assert.deepEqual(Object.keys(tree()), ['A/x.m4a', 'A/y.m4a']);
+});
+
+test('a locale renames downloads, which can be undone', () => {
+  song('Spitz/Blue_/1-01 Sky_ Blue.m4p');
+  Application.run({ locale: 'ja_JP', mode: 'e', io });
+
+  assert.deepEqual(Object.keys(tree()), ['\u30B9\u30D4\u30C3\u30C4/\u9752 _ \u7A7A.._/Disc1/01_\u7A7A~_.m4p']);
+
+  Application.undo({ file: logs()[0] ?? '', mode: 'e', io });
+
+  assert.deepEqual(Object.keys(tree()), ['Spitz/Blue_/1-01 Sky_ Blue.m4p']);
+});
+
+test('a song the store does not offer keeps its name', () => {
+  offer();
+  song('A/01 Sky_ Blue.m4p');
+  library('A/02 Mine.m4a');
+  const output = new StringOutput();
+  Application.run({ locale: 'en_US', mode: 'e', io: output });
+
+  assert.deepEqual(Object.keys(tree()), ['A/01_Sky_ Blue.m4p', 'A/02_Mine.m4a']);
+  assert.match(output.text, /Found in iTunes Store: 0 of 1 Downloaded Songs/);
+  assert.match(output.text, /Not Found in iTunes Store: `A\/01 Sky_ Blue\.m4p`/);
 });

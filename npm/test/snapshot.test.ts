@@ -16,30 +16,30 @@ test('each rename sees the ones before it', () => {
   library('a/x', 'a/y');
   const snapshot = new Snapshot();
 
-  assert.equal(snapshot.rename('a/y', 'a/x'), 'the target already exists');
-  assert.equal(snapshot.rename('a/x', 'b/x'), undefined);
-  assert.equal(snapshot.rename('a/y', 'a/x'), undefined);
-  assert.equal(snapshot.rename('a', 'b/a'), undefined);
-  assert.equal(snapshot.rename('b/a/x', 'x'), undefined);
+  assert.equal(snapshot.rename({ before: 'a/y', after: 'a/x' }), 'the target already exists');
+  assert.equal(snapshot.rename({ before: 'a/x', after: 'b/x' }), undefined);
+  assert.equal(snapshot.rename({ before: 'a/y', after: 'a/x' }), undefined);
+  assert.equal(snapshot.rename({ before: 'a', after: 'b/a' }), undefined);
+  assert.equal(snapshot.rename({ before: 'b/a/x', after: 'x' }), undefined);
 });
 
 test('names that differ in case or normalisation only are the same', () => {
   library('caf\u00E9', 'x', 'y');
   const snapshot = new Snapshot();
 
-  assert.equal(snapshot.rename('x', 'CAFE\u0301'), 'the target already exists');
-  assert.equal(snapshot.rename('y', 'Y'), undefined);
+  assert.equal(snapshot.rename({ before: 'x', after: 'CAFE\u0301' }), 'the target already exists');
+  assert.equal(snapshot.rename({ before: 'y', after: 'Y' }), undefined);
 });
 
 test('impossible renames are explained', () => {
   library('a/x');
   const snapshot = new Snapshot();
 
-  assert.equal(snapshot.rename('b', 'c'), 'the source does not exist');
-  assert.equal(snapshot.rename('a', 'a/b'), 'the target is inside the source');
-  assert.equal(snapshot.rename('a/x', 'a/x/y'), 'the target is inside the source');
+  assert.equal(snapshot.rename({ before: 'b', after: 'c' }), 'the source does not exist');
+  assert.equal(snapshot.rename({ before: 'a', after: 'a/b' }), 'the target is inside the source');
+  assert.equal(snapshot.rename({ before: 'a/x', after: 'a/x/y' }), 'the target is inside the source');
   library('z');
-  assert.equal(new Snapshot().rename('z', 'a/x/z'), 'a parent of the target is a file');
+  assert.equal(new Snapshot().rename({ before: 'z', after: 'a/x/z' }), 'a parent of the target is a file');
 });
 
 test('links to folders are not followed', { skip: process.platform === 'win32' }, () => {
@@ -55,5 +55,5 @@ test('names that are not UTF-8 are left alone', { skip: process.platform !== 'li
   const snapshot = new Snapshot();
 
   assert.deepEqual(snapshot.mediaFiles(['.mp3']), ['a/1.mp3']);
-  assert.equal(snapshot.rename('a', 'b'), undefined);
+  assert.equal(snapshot.rename({ before: 'a', after: 'b' }), undefined);
 });

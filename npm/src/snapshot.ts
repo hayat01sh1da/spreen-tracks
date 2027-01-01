@@ -27,7 +27,7 @@ export class Snapshot {
   }
 
   /** Rehearses one rename. Returns the reason why it is impossible, if any. */
-  rename(before: string, after: string): string | undefined {
+  rename({ before, after }: { before: string; after: string }): string | undefined {
     const obstacle = this.#obstacle(before, after);
     if (obstacle) return obstacle;
 

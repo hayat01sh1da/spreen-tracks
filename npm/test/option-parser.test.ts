@@ -5,10 +5,12 @@ import { OptionParser, ParseError } from '../src/option-parser.ts';
 function parse(...argv: string[]): { rest: string[]; seen: string[] } {
   const seen: string[] = [];
   const parser = new OptionParser('Usage: tool [options]')
-    .on('--mode MODE', 'Mode', (value) => seen.push(`mode ${value}`), ['d', 'e'])
-    .on('--name NAME', 'Name', (value) => seen.push(`name ${value}`))
-    .on('--yes', 'Yes', () => seen.push('yes'))
-    .on('-h, --help', 'Help', () => seen.push('help'));
+    .on({
+      flag: '--mode MODE', description: 'Mode', handler: (value) => seen.push(`mode ${value}`), values: ['d', 'e'],
+    })
+    .on({ flag: '--name NAME', description: 'Name', handler: (value) => seen.push(`name ${value}`) })
+    .on({ flag: '--yes', description: 'Yes', handler: () => seen.push('yes') })
+    .on({ flag: '-h, --help', description: 'Help', handler: () => seen.push('help') });
   return { rest: parser.parse(argv), seen };
 }
 
@@ -32,4 +34,13 @@ test('unknown flags and values are errors', () => {
   assert.throws(() => parse('--mode'), { message: 'missing argument: --mode' });
   assert.throws(() => parse('-x'), { message: 'invalid option: -x' });
   assert.throws(() => parse('--yes=1'), { message: 'needless argument: --yes=1' });
+});
+
+test('the help shows texts between the options', () => {
+  const parser = new OptionParser('Usage')
+    .separator('\nOne:')
+    .on({ flag: '--yes', description: 'Yes', handler: () => undefined })
+    .separator('End');
+
+  assert.equal(parser.toString(), `Usage\n\nOne:\n        --yes${' '.repeat(24)}Yes\nEnd\n`);
 });

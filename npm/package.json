@@ -1,10 +1,11 @@
 {
   "name": "spreen-tracks",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "description": "Spreen your music library: rename tracks and albums into one consistent shape, checked first and undoable.",
   "keywords": [
     "cli",
     "itunes",
+    "locale",
     "music",
     "rename",
     "tracks"
@@ -26,6 +27,7 @@
     }
   },
   "bin": {
+    "spreen-tracks": "exe/track-delimiter.js",
     "track-delimiter": "exe/track-delimiter.js"
   },
   "files": [

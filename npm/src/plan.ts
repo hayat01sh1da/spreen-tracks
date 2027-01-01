@@ -7,18 +7,25 @@ import type { TrackName } from './track-name.ts';
 
 export type Rename = readonly [before: string, after: string];
 
+export interface PlanOptions {
+  paths: readonly string[];
+  trackName: TrackName;
+  /** The names to use instead of the current ones, by path. */
+  names?: ReadonlyMap<string, string> | undefined;
+}
+
 /**
  * Builds the ordered list of `[before, after]` renames: files first, then
  * folders from the deepest, so that every path is still valid at its turn.
  */
-export function buildPlan(paths: readonly string[], trackName: TrackName): Rename[] {
+export function buildPlan({ paths, trackName, names = new Map() }: PlanOptions): Rename[] {
   const files = paths.map((path): Rename => {
     const [parent, name] = split(path);
-    return [path, `${parent}${trackName.file(name, basename(parent))}`];
+    return [path, `${parent}${trackName.file({ filename: names.get(path) ?? name, parent: basename(parent) })}`];
   });
   const folders = foldersOf(paths).map((path): Rename => {
     const [parent, name] = split(path);
-    return [path, `${parent}${trackName.folder(name)}`];
+    return [path, `${parent}${trackName.folder(names.get(path) ?? name)}`];
   });
   return [...files, ...folders].filter(([before, after]) => before !== after);
 }

@@ -8,10 +8,29 @@ import { VERSION } from './version.ts';
 
 const MODES = ['d', 'e'] as const;
 
+const BANNER = `Usage: spreen-tracks [options]
+
+Tidies the names of the music and video files below the current folder,
+such as \`1-01 Title.m4a\` => \`Disc1/01_Title.m4a\`.
+Nothing is renamed until you add \`--mode e\`.`;
+
+const EXAMPLES = `
+Examples:
+    spreen-tracks                            Show what would be renamed
+    spreen-tracks --mode e                   Rename
+    spreen-tracks --locale ja_JP             Show it with the names in Japan
+    spreen-tracks --undo LOG.tsv --mode e    Take back an earlier run`;
+
+export interface CLIOptions {
+  /** The arguments after the name of the command. */
+  argv?: readonly string[];
+  streams?: Streams;
+}
+
 /**
- * Command line interface behind the `track-delimiter` executable:
- * `track-delimiter [--extension EXT,...] [--delimiter CHAR] [--keep-characters] [--mode d|e]`,
- * or `--plan FILE` / `--undo FILE` in place of the naming options.
+ * Command line interface behind the `spreen-tracks` executable:
+ * `spreen-tracks [--extension EXT,...] [--delimiter CHAR] [--keep-characters]
+ * [--locale LOCALE] [--mode d|e]`, or `--plan FILE` / `--undo FILE` in place of the naming options.
  */
 export class CLI {
   readonly #argv: readonly string[];
@@ -23,11 +42,11 @@ export class CLI {
   #action = (): void => { Application.run({ ...this.#naming, ...this.#options }); };
 
   /** Returns the exit status. */
-  static start(argv: readonly string[] = process.argv.slice(2), streams: Streams = process): number {
-    return new CLI(argv, streams).run();
+  static start(options: CLIOptions = {}): number {
+    return new CLI(options).run();
   }
 
-  constructor(argv: readonly string[], streams: Streams = process) {
+  constructor({ argv = process.argv.slice(2), streams = process }: CLIOptions = {}) {
     this.#argv = argv;
     this.#streams = streams;
     this.#parser = this.#createParser();
@@ -56,37 +75,71 @@ export class CLI {
   }
 
   #createParser(): OptionParser {
-    const parser = new OptionParser('Usage: track-delimiter [options]');
+    const parser = new OptionParser(BANNER);
     this.#namingOptions(parser);
     this.#fileOptions(parser);
     return parser
-      .on('--mode MODE', `Execution mode (${MODES.join(' or ')}, default: d for dry run; e executes)`, (value) => {
-        this.#mode = value;
-      }, MODES)
-      .on('--version', 'Print the version', () => { this.#action = () => { this.#print(`${VERSION}\n`); }; })
-      .on('-h, --help', 'Print this help', () => { this.#action = () => { this.#print(parser.toString()); }; });
+      .separator('\nGeneral:')
+      .on({
+        flag: '--mode MODE',
+        description: 'd shows the plan (dry run, default), e renames',
+        values: MODES,
+        handler: (value) => { this.#mode = value; },
+      })
+      .on({
+        flag: '--version',
+        description: 'Print the version',
+        handler: () => { this.#action = () => { this.#print(`${VERSION}\n`); }; },
+      })
+      .on({
+        flag: '-h, --help',
+        description: 'Print this help',
+        handler: () => { this.#action = () => { this.#print(parser.toString()); }; },
+      })
+      .separator(EXAMPLES);
   }
 
   #namingOptions(parser: OptionParser): void {
     parser
-      .on('--extension EXT,...', `Target extensions (default: ${EXTENSIONS.join(',')})`, (value) => {
-        this.#naming.extensions = value.split(',').filter(Boolean);
+      .separator('\nNaming:')
+      .on({
+        flag: '--extension EXT,...',
+        description: `File types to rename (default: ${EXTENSIONS.join(',')})`,
+        handler: (value) => { this.#naming.extensions = value.split(',').filter(Boolean); },
       })
-      .on('--delimiter CHAR', 'Delimiter that replaces the space after the track number (default: _)', (value) => {
-        this.#naming.delimiter = value;
+      .on({
+        flag: '--delimiter CHAR',
+        description: 'Character after the track number (default: _)',
+        handler: (value) => { this.#naming.delimiter = value; },
       })
-      .on('--keep-characters', 'Keep full-width tildes and characters Windows does not allow', () => {
-        this.#naming.keepCharacters = true;
+      .on({
+        flag: '--keep-characters',
+        description: 'Keep characters Windows does not allow, and full-width tildes',
+        handler: () => { this.#naming.keepCharacters = true; },
+      })
+      .on({
+        flag: '--locale LOCALE',
+        description: 'Use the names downloaded songs have in LOCALE, such as ja_JP',
+        handler: (value) => { this.#naming.locale = value; },
       });
   }
 
   #fileOptions(parser: OptionParser): void {
     parser
-      .on('--plan FILE', 'Apply the `before<TAB>after` renames listed in FILE instead', (value) => {
-        this.#selectFile(value, () => { Application.applyPlan(value, this.#options); });
+      .separator('\nInstead of naming:')
+      .on({
+        flag: '--plan FILE',
+        description: 'Make the renames in FILE, one `before<TAB>after` per line',
+        handler: (file) => {
+          this.#selectFile(file, () => { Application.applyPlan({ file, ...this.#options }); });
+        },
       })
-      .on('--undo FILE', 'Take back the renames recorded in the undo log FILE instead', (value) => {
-        this.#selectFile(value, () => { Application.undo(value, this.#options); });
+      .on({
+        flag: '--undo FILE',
+        description: 'Take back the renames recorded in the undo log FILE',
+        handler: (file) => {
+          this.#selectFile(file, () => { Application.undo({ file, ...this.#options }); });
+        },
       });
   }
 
