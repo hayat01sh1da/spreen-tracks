@@ -84,3 +84,15 @@ def test_version(capsys: pytest.CaptureFixture[str]) -> None:
 
     assert excinfo.value.code == 0
     assert capsys.readouterr().out == f'{__version__}\n'
+
+
+def test_help(capsys: pytest.CaptureFixture[str]) -> None:
+    with pytest.raises(SystemExit) as excinfo:
+        main(['--help'])
+
+    assert excinfo.value.code == 0
+    out = capsys.readouterr().out
+    for text in ('usage: spreen-tracks [options]', 'Naming:',
+                 '--locale LOCALE', 'Instead of naming:', 'General:',
+                 'Examples:'):
+        assert text in out
