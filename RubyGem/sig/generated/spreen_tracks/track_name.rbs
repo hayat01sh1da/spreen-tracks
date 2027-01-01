@@ -19,7 +19,7 @@ module SpreenTracks
     # @rbs filename: String
     # @rbs parent: String
     # @rbs return: String
-    def file: (String filename, ?parent: String) -> String
+    def file: (filename: String, ?parent: String) -> String
 
     # @rbs name: String
     # @rbs return: String

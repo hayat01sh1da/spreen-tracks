@@ -57,7 +57,7 @@ module SpreenTracks
     # @rbs return: String
     def self.rename_file(path, track_name)
       parent, name = split(path)
-      "#{parent}#{track_name.file(name, parent: File.basename(parent))}"
+      "#{parent}#{track_name.file(filename: name, parent: File.basename(parent))}"
     end
     private_class_method :rename_file
 
