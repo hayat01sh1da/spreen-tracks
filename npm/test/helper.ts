@@ -34,6 +34,31 @@ export function library(...paths: string[]): void {
   }
 }
 
+const TAGS = {
+  '\xA9nam': 'Sky: Blue', '\xA9alb': 'Blue.', '\xA9ART': 'Spitz feat. X', aART: 'Spitz',
+  cnID: bytes(10, 4), plID: bytes(20, 8),
+};
+
+/** Creates a download that only has tags, after a 64-bit atom to skip. */
+export function song(path: string, tags: Record<string, string | Buffer> = {}): void {
+  const items = Object.entries({ ...TAGS, ...tags })
+    .map(([type, value]) => atom(type, atom('data', Buffer.alloc(8), Buffer.from(value as string))));
+  const meta = atom('meta', Buffer.alloc(4), atom('ilst', ...items));
+  const skipped = Buffer.concat([bytes(1, 4), Buffer.from('mdat'), bytes(20, 8), Buffer.from('data')]);
+  mkdirSync(dirname(path), { recursive: true });
+  writeFileSync(path, Buffer.concat([skipped, atom('moov', atom('trak'), atom('udta', meta))]));
+}
+
+/** The number in as many bytes, the highest first. */
+export function bytes(number: number, length: number): Buffer {
+  return Buffer.from(number.toString(16).padStart(length * 2, '0'), 'hex');
+}
+
+function atom(type: string, ...contents: Buffer[]): Buffer {
+  const body = Buffer.concat(contents);
+  return Buffer.concat([bytes(body.length + 8, 4), Buffer.from(type, 'latin1'), body]);
+}
+
 /** Runs the function in a library of its own. */
 export function withinLibrary(paths: string[], run: () => void): void {
   const origin = process.cwd();
