@@ -5,7 +5,7 @@
  * every rename so that it can be undone.
  */
 export { Application, InvalidModeError } from './application.ts';
-export type { NamingOptions, RunOptions } from './application.ts';
+export type { FileOptions, NamingOptions, RunOptions } from './application.ts';
 export { CLI } from './cli.ts';
 export {
   ConflictError, InvalidDelimiterError, InvalidLocaleError, InvalidPlanError, SpreenTracksError, StoreError,

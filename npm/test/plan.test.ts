@@ -13,7 +13,7 @@ const INVALID_PLANS = [
 useLibrary();
 
 test('files come first, then the deepest folders', () => {
-  assert.deepEqual(buildPlan(['A?/B?/01 T.m4a', 'A?/x.m4a'], new TrackName()), [
+  assert.deepEqual(buildPlan({ paths: ['A?/B?/01 T.m4a', 'A?/x.m4a'], trackName: new TrackName() }), [
     ['A?/B?/01 T.m4a', 'A?/B?/01_T.m4a'], ['A?/B?', 'A?/B_'], ['A?', 'A_'],
   ]);
 });

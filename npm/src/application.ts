@@ -1,8 +1,10 @@
 import { ConflictError, SpreenTracksError } from './errors.ts';
+import { Localiser } from './localiser.ts';
 import { buildPlan, loadPlan, loadUndo } from './plan.ts';
 import type { Rename } from './plan.ts';
 import { Renamer } from './renamer.ts';
 import { Snapshot } from './snapshot.ts';
+import { Store } from './store.ts';
 import type { Output } from './streams.ts';
 import { TrackName } from './track-name.ts';
 import type { TrackNameOptions } from './track-name.ts';
@@ -18,8 +20,15 @@ export interface RunOptions {
   io?: Output;
 }
 
+export interface FileOptions extends RunOptions {
+  /** The plan or undo log to read. */
+  file: string;
+}
+
 export interface NamingOptions extends RunOptions, TrackNameOptions {
   extensions?: readonly string[];
+  /** Renames downloaded songs to their iTunes names there, such as `ja_JP`. */
+  locale?: string;
 }
 
 /**
@@ -32,17 +41,19 @@ export class Application {
   readonly #snapshot: Snapshot;
 
   static run(options: NamingOptions = {}): void {
-    new Application(options).organise(options.extensions ?? EXTENSIONS, new TrackName(options));
+    new Application(options).organise({
+      extensions: options.extensions ?? EXTENSIONS, trackName: new TrackName(options), locale: options.locale,
+    });
   }
 
   /** Applies the renames listed in a file as `before<TAB>after` lines. */
-  static applyPlan(file: string, options: RunOptions = {}): void {
-    new Application(options).rename(loadPlan(file));
+  static applyPlan({ file, ...options }: FileOptions): void {
+    new Application(options).rename({ renames: loadPlan(file) });
   }
 
   /** Takes back the renames recorded in an undo log. */
-  static undo(file: string, options: RunOptions = {}): void {
-    new Application(options).rename(loadUndo(file), { undo: true });
+  static undo({ file, ...options }: FileOptions): void {
+    new Application(options).rename({ renames: loadUndo(file), undo: true });
   }
 
   constructor({ mode = 'd', io = process.stdout }: RunOptions = {}) {
@@ -54,14 +65,18 @@ export class Application {
     this.#snapshot = new Snapshot();
   }
 
-  organise(extensions: readonly string[], trackName: TrackName): void {
+  organise({ extensions, trackName, locale }: {
+    extensions: readonly string[]; trackName: TrackName; locale?: string | undefined;
+  }): void {
+    const store = locale === undefined ? undefined : new Store(locale);
     const paths = this.#snapshot.mediaFiles(extensions);
     this.#io.write(`Target extensions are ${extensions.map((extension) => `\`${extension}\``).join(', ')}\n`);
     this.#announce(`Total Target File Count: ${paths.length}`);
-    this.rename(buildPlan(paths, trackName));
+    const names = store && this.#localise(paths, store);
+    this.rename({ renames: buildPlan({ paths, trackName, names }) });
   }
 
-  rename(renames: readonly Rename[], { undo = false } = {}): void {
+  rename({ renames, undo = false }: { renames: readonly Rename[]; undo?: boolean }): void {
     if (renames.length === 0) {
       this.#announce('Nothing to Rename');
       return;
@@ -70,6 +85,13 @@ export class Application {
     this.#rehearse(renames);
     if (this.#mode === 'e') this.#apply(renames, undo);
     this.#announce(`Done! Total Rename Count: ${renames.length}`);
+  }
+
+  #localise(paths: readonly string[], store: Store): Map<string, string> {
+    const { total, missing, names } = new Localiser({ paths, store });
+    this.#announce(`Found in iTunes Store: ${total - missing.length} of ${total} Downloaded Songs`);
+    for (const path of missing) this.#announce(`Not Found in iTunes Store: \`${path}\``);
+    return names;
   }
 
   #rehearse(renames: readonly Rename[]): void {

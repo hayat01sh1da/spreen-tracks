@@ -83,10 +83,10 @@ export class CLI {
   #fileOptions(parser: OptionParser): void {
     parser
       .on('--plan FILE', 'Apply the `before<TAB>after` renames listed in FILE instead', (value) => {
-        this.#selectFile(value, () => { Application.applyPlan(value, this.#options); });
+        this.#selectFile(value, () => { Application.applyPlan({ file: value, ...this.#options }); });
       })
       .on('--undo FILE', 'Take back the renames recorded in the undo log FILE instead', (value) => {
-        this.#selectFile(value, () => { Application.undo(value, this.#options); });
+        this.#selectFile(value, () => { Application.undo({ file: value, ...this.#options }); });
       });
   }
 
