@@ -29,7 +29,7 @@ class Snapshot:
             and not path.startswith('.') and '/.' not in path
             and path.lower().endswith(suffixes))
 
-    def rename(self, before: str, after: str) -> str | None:
+    def rename(self, *, before: str, after: str) -> str | None:
         """Rehearses one rename. Returns the reason why it is impossible, if
         any."""
         if before not in self._folders:

@@ -72,7 +72,7 @@ class Application:
             if re.search(r'[\t\r\n]', before + after):
                 reason: str | None = 'the name has a tab or a line break'
             else:
-                reason = self._snapshot.rename(before, after)
+                reason = self._snapshot.rename(before=before, after=after)
             if reason:
                 conflicts.append(f'- `{before}` => `{after}`: {reason}')
         if conflicts:
