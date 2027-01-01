@@ -10,8 +10,8 @@ const MODES = ['d', 'e'] as const;
 
 /**
  * Command line interface behind the `track-delimiter` executable:
- * `track-delimiter [--extension EXT,...] [--delimiter CHAR] [--keep-characters] [--mode d|e]`,
- * or `--plan FILE` / `--undo FILE` in place of the naming options.
+ * `track-delimiter [--extension EXT,...] [--delimiter CHAR] [--keep-characters]
+ * [--locale LOCALE] [--mode d|e]`, or `--plan FILE` / `--undo FILE` in place of the naming options.
  */
 export class CLI {
   readonly #argv: readonly string[];
@@ -77,6 +77,9 @@ export class CLI {
       })
       .on('--keep-characters', 'Keep full-width tildes and characters Windows does not allow', () => {
         this.#naming.keepCharacters = true;
+      })
+      .on('--locale LOCALE', 'Rename downloaded songs to their iTunes names in LOCALE, such as ja_JP', (value) => {
+        this.#naming.locale = value;
       });
   }
 

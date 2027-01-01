@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import { writeFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { CLI, VERSION } from '../src/index.ts';
-import { library, logs, StringOutput, tree, useLibrary } from './helper.ts';
+import { library, logs, song, StringOutput, tree, useLibrary } from './helper.ts';
+import { useStore } from './store-helper.ts';
 
 const DRY_RUN = `Target extensions are \`.m4a\`, \`.m4p\`, \`.mp3\`, \`.mp4\`
 ========== [DRY RUN] Total Target File Count: 1 ==========
@@ -16,6 +17,7 @@ function start(...argv: string[]): { status: number; out: string; err: string } 
 }
 
 useLibrary();
+useStore();
 
 test('a dry run is the default', () => {
   library('A/01 Title.m4a');
@@ -29,6 +31,14 @@ test('the naming options', () => {
 
   assert.equal(start('--extension', '.m4a,.mp3', '--delimiter', '-', '--keep-characters', '--mode', 'e').status, 0);
   assert.deepEqual(Object.keys(tree()), ['A/01-T?.m4a', 'A/02-T.mp3', 'A/03 T.mp4']);
+});
+
+test('a locale', () => {
+  song('01 Sky_ Blue.m4p');
+  const { status, out } = start('--locale', 'ja_JP');
+
+  assert.equal(status, 0);
+  assert.match(out, /Renaming: `01 Sky_ Blue\.m4p` => `01_\u7A7A~_\.m4p`/);
 });
 
 test('nothing to rename', () => {
