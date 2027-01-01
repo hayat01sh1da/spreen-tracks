@@ -13,7 +13,7 @@ const DRY_RUN = `Target extensions are \`.m4a\`, \`.m4p\`, \`.mp3\`, \`.mp4\`
 
 function start(...argv: string[]): { status: number; out: string; err: string } {
   const [stdout, stderr] = [new StringOutput(), new StringOutput()];
-  return { status: CLI.start(argv, { stdout, stderr }), out: stdout.text, err: stderr.text };
+  return { status: CLI.start({ argv, streams: { stdout, stderr } }), out: stdout.text, err: stderr.text };
 }
 
 useLibrary();
@@ -92,5 +92,8 @@ test('the help', () => {
   const { status, out } = start('--help');
 
   assert.equal(status, 0);
-  assert.match(out, /Usage: track-delimiter \[options\]/);
+  assert.match(out, /Usage: spreen-tracks \[options\]/);
+  for (const text of ['Naming:', '--locale LOCALE', 'Instead of naming:', 'General:', 'Examples:']) {
+    assert.ok(out.includes(text), text);
+  }
 });

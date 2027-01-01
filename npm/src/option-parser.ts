@@ -11,19 +11,38 @@ interface Option {
   handler: Handler;
 }
 
+export interface Flag {
+  /** Such as `--mode MODE` or `-h, --help`. */
+  flag: string;
+  description: string;
+  handler: Handler;
+  /** The only values the flag accepts, if it is limited to some. */
+  values?: readonly string[];
+}
+
 /** Reads flags the way the gem does: in any order, as `--flag VALUE` or `--flag=VALUE`, and abbreviated. */
 export class OptionParser {
   readonly #banner: string;
   readonly #options: Option[] = [];
+  /** What the help shows: options and, as they are, texts between them. */
+  readonly #help: (Option | string)[] = [];
 
   constructor(banner: string) {
     this.#banner = banner;
   }
 
-  /** Declares a flag such as `--mode MODE` or `-h, --help`. A flag with `values` accepts only those. */
-  on(flag: string, description: string, handler: Handler, values: readonly string[] = []): this {
+  /** Declares a flag. */
+  on({ flag, description, handler, values = [] }: Flag): this {
     const [names = '', argument = ''] = flag.split(/ (?=[A-Z])/);
-    this.#options.push({ names: names.split(', '), argument, values, description, handler });
+    const option = { names: names.split(', '), argument, values, description, handler };
+    this.#options.push(option);
+    this.#help.push(option);
+    return this;
+  }
+
+  /** Adds a text to the help, after the options declared so far. */
+  separator(text: string): this {
+    this.#help.push(text);
     return this;
   }
 
@@ -40,7 +59,10 @@ export class OptionParser {
   }
 
   toString(): string {
-    const lines = this.#options.map(({ names, argument, description }) => {
+    const lines = this.#help.map((entry) => {
+      if (typeof entry === 'string') return entry;
+
+      const { names, argument, description } = entry;
       const long = names.length === 1 && names[0]?.startsWith('--') ? `    ${names[0]}` : names.join(', ');
       const flag = [long, argument].filter(Boolean).join(' ');
       const gap = flag.length > 32 ? `\n${' '.repeat(37)}` : ' '.repeat(33 - flag.length);

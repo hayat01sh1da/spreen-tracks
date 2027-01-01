@@ -5,6 +5,7 @@
   "keywords": [
     "cli",
     "itunes",
+    "locale",
     "music",
     "rename",
     "tracks"
@@ -26,6 +27,7 @@
     }
   },
   "bin": {
+    "spreen-tracks": "exe/track-delimiter.js",
     "track-delimiter": "exe/track-delimiter.js"
   },
   "files": [

@@ -62,4 +62,4 @@ jobs:
         run: |
           pnpm pack --pack-destination "$RUNNER_TEMP"
           npm install --global "$RUNNER_TEMP"/*.tgz
-          for command in track-delimiter; do "$command" --version; done
+          for command in spreen-tracks track-delimiter; do "$command" --version; done
