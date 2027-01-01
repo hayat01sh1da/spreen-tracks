@@ -85,7 +85,7 @@ module SpreenTracks
     def rehearse!(renames)
       conflicts = renames.filter_map do |before, after|
         reason = "#{before}#{after}".match?(/[\t\r\n]/) ? 'the name has a tab or a line break' : nil
-        reason ||= snapshot.rename(before, after)
+        reason ||= snapshot.rename(before:, after:)
         "- `#{before}` => `#{after}`: #{reason}" if reason
       end
       return if conflicts.empty?
