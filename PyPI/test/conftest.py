@@ -3,6 +3,10 @@ from pathlib import Path
 
 import pytest
 
+TAGS = {b'\xa9nam': b'Sky: Blue', b'\xa9alb': b'Blue.',
+        b'\xa9ART': b'Spitz feat. X', b'aART': b'Spitz',
+        b'cnID': (10).to_bytes(4, 'big'), b'plID': (20).to_bytes(8, 'big')}
+
 
 @pytest.fixture
 def library(tmp_path: Path,
@@ -32,3 +36,23 @@ def tree(tmp_path: Path) -> Callable[[], dict[str, str]]:
             if file.is_file() and file.suffix != '.tsv'}
 
     return read
+
+
+def _atom(name: bytes, *contents: bytes) -> bytes:
+    body = b''.join(contents)
+    return (len(body) + 8).to_bytes(4, 'big') + name + body
+
+
+@pytest.fixture
+def song(library: Callable[..., Path]) -> Callable[..., None]:
+    """Creates a download that only has tags, after a 64-bit atom to skip."""
+    def create(path: str, tags: dict[bytes, bytes] | None = None) -> None:
+        items = [_atom(name, _atom(b'data', bytes(8), value))
+                 for name, value in {**TAGS, **(tags or {})}.items()]
+        meta = _atom(b'meta', bytes(4), _atom(b'ilst', *items))
+        skipped = b'\0\0\0\1mdat' + (20).to_bytes(8, 'big') + b'data'
+        file = library(path) / path
+        file.write_bytes(
+            skipped + _atom(b'moov', _atom(b'trak'), _atom(b'udta', meta)))
+
+    return create
