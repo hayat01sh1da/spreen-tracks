@@ -1,7 +1,7 @@
 """Command line interface behind the `track-delimiter` executable:
 `track-delimiter [--extension EXT,...] [--delimiter CHAR] [--keep-characters]
-[--mode d|e]`, or `--plan FILE` / `--undo FILE` in place of the naming
-options."""
+[--locale LOCALE] [--mode d|e]`, or `--plan FILE` / `--undo FILE` in place of
+the naming options."""
 
 import argparse
 import io
@@ -28,6 +28,10 @@ def _build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         '--keep-characters', action='store_true',
         help='Keep full-width tildes and characters Windows does not allow')
+    parser.add_argument(
+        '--locale', metavar='LOCALE',
+        help='Rename downloaded songs to their iTunes names in LOCALE, such '
+             'as ja_JP')
     source = parser.add_mutually_exclusive_group()
     source.add_argument(
         '--plan', metavar='FILE',
@@ -50,7 +54,8 @@ def _run(args: argparse.Namespace) -> None:
     else:
         Application.run(extensions=args.extension.split(','),
                         delimiter=args.delimiter, mode=args.mode,
-                        keep_characters=args.keep_characters)
+                        keep_characters=args.keep_characters,
+                        locale=args.locale)
 
 
 def main(argv: list[str] | None = None) -> int:
