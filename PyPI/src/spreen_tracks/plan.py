@@ -2,7 +2,7 @@
 folders from the deepest, so that every path is still valid at its turn."""
 
 import re
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 
 from .errors import InvalidPlanError
 from .snapshot import ancestors
@@ -11,10 +11,14 @@ from .track_name import TrackName
 Renames = list[tuple[str, str]]
 
 
-def build(paths: Sequence[str], track_name: TrackName) -> Renames:
-    files = [(path, _rename_file(path, track_name)) for path in paths]
+def build(*, paths: Sequence[str], track_name: TrackName,
+          names: Mapping[str, str] | None = None) -> Renames:
+    """`names` holds the names to use instead of the current ones, by
+    path."""
+    names = names or {}
+    files = [(path, _rename_file(path, track_name, names)) for path in paths]
     folders = [
-        (path, f'{parent}{track_name.folder(name)}')
+        (path, f'{parent}{track_name.folder(names.get(path, name))}')
         for path in _folders_of(paths)
         for parent, name in [_split(path)]]
     return [(before, after) for before, after in files + folders
@@ -45,10 +49,12 @@ def load_undo(file: str) -> Renames:
     return load(file)[::-1]
 
 
-def _rename_file(path: str, track_name: TrackName) -> str:
+def _rename_file(path: str, track_name: TrackName,
+                 names: Mapping[str, str]) -> str:
     parent, name = _split(path)
     folder = parent.rstrip('/').rpartition('/')[2]
-    return f'{parent}{track_name.file(name, parent=folder)}'
+    name = names.get(path, name)
+    return f'{parent}{track_name.file(filename=name, parent=folder)}'
 
 
 def _folders_of(paths: Sequence[str]) -> list[str]:

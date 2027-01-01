@@ -2,6 +2,7 @@ from collections.abc import Callable
 from pathlib import Path
 
 import pytest
+from conftest import FakeStore
 
 from spreen_tracks import (Application, ConflictError, InvalidDelimiterError,
                            InvalidPlanError)
@@ -92,15 +93,15 @@ def test_undo_and_redo(library: Library, tree: Tree) -> None:
     after = tree()
     log, = root.glob('*.tsv')
 
-    Application.undo(str(log))
+    Application.undo(file=str(log))
     assert tree() == after
 
-    Application.undo(str(log), mode='e')
+    Application.undo(file=str(log), mode='e')
     assert tree() == before
     assert not (root / 'A\u301C/B\u301C/Disc1').exists()
 
     redo, = set(root.glob('*.tsv')) - {log}
-    Application.undo(str(redo), mode='e')
+    Application.undo(file=str(redo), mode='e')
     assert tree() == after
 
 
@@ -111,7 +112,7 @@ def test_plan(library: Library, tree: Tree) -> None:
     # changes only the case
     plan.write_bytes('\uFEFFA/x.m4a\tNew/z.m4a\r\n./A/y.m4a\tA/x.m4a\r\n'
                      'A\ta\r\n'.encode())
-    Application.apply_plan(str(plan), mode='e')
+    Application.apply_plan(file=str(plan), mode='e')
     assert tree() == {'New/z.m4a': 'A/x.m4a', 'a/x.m4a': 'A/y.m4a'}
 
 
@@ -123,7 +124,7 @@ def test_invalid_plan(library: Library, tree: Tree, line: str) -> None:
     root = library('A/x.m4a')
     (root / 'plan.tsv').write_text(line, encoding='utf-8')
     with pytest.raises(InvalidPlanError):
-        Application.apply_plan('plan.tsv', mode='e')
+        Application.apply_plan(file='plan.tsv', mode='e')
     assert list(tree()) == ['A/x.m4a']
 
 
@@ -134,5 +135,34 @@ def test_impossible_plan(library: Library, tree: Tree, line: str) -> None:
     root = library('A/x.m4a', 'A/y.m4a')
     (root / 'plan.tsv').write_text(line, encoding='utf-8')
     with pytest.raises(ConflictError):
-        Application.apply_plan('plan.tsv', mode='e')
+        Application.apply_plan(file='plan.tsv', mode='e')
     assert sorted(tree()) == ['A/x.m4a', 'A/y.m4a']
+
+
+def media_files() -> list[str]:
+    return sorted(file.as_posix() for file in Path().rglob('*.m4?'))
+
+
+def test_locale(song: Callable[..., None]) -> None:
+    song('Spitz/Blue_/1-01 Sky_ Blue.m4p')
+    before = media_files()
+    Application.run(locale='ja_JP', mode='e')
+    assert media_files() == ['\u30B9\u30D4\u30C3\u30C4/\u9752 _ \u7A7A.._/'
+                             'Disc1/01_\u7A7A~_.m4p']
+
+    log, = Path().glob('track-delimiter-undo-*.tsv')
+    Application.undo(file=str(log), mode='e')
+    assert media_files() == before
+
+
+def test_locale_without_the_song(library: Library, store: FakeStore,
+                                 song: Callable[..., None],
+                                 capsys: pytest.CaptureFixture[str]) -> None:
+    store.offer()
+    song('A/01 Sky_ Blue.m4p')
+    library('A/02 Mine.m4a')
+    Application.run(locale='en_US', mode='e')
+    out = capsys.readouterr().out
+    assert media_files() == ['A/01_Sky_ Blue.m4p', 'A/02_Mine.m4a']
+    assert 'Found in iTunes Store: 0 of 1 Downloaded Songs' in out
+    assert 'Not Found in iTunes Store: `A/01 Sky_ Blue.m4p`' in out

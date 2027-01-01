@@ -3,8 +3,10 @@ from collections.abc import Sequence
 
 from . import plan
 from .errors import ConflictError, Error
+from .localiser import Localiser
 from .renamer import Renamer
 from .snapshot import Snapshot
+from .store import Store
 from .track_name import TrackName
 
 EXTENSIONS = ('.m4a', '.m4p', '.mp3', '.mp4')
@@ -19,25 +21,27 @@ class Application:
         pass
 
     @classmethod
-    def run(cls, extensions: Sequence[str] = EXTENSIONS, delimiter: str = '_',
-            mode: str = 'd', keep_characters: bool = False) -> None:
+    def run(cls, *, extensions: Sequence[str] = EXTENSIONS,
+            delimiter: str = '_', mode: str = 'd',
+            keep_characters: bool = False, locale: str | None = None) -> None:
         application = cls(mode=mode)
         track_name = TrackName(delimiter=delimiter,
                                keep_characters=keep_characters)
-        application.organise(extensions, track_name)
+        application.organise(extensions=extensions, track_name=track_name,
+                             locale=locale)
 
     @classmethod
-    def apply_plan(cls, file: str, mode: str = 'd') -> None:
+    def apply_plan(cls, *, file: str, mode: str = 'd') -> None:
         """Applies the renames listed in a file as `before<TAB>after`
         lines."""
-        cls(mode=mode).rename(plan.load(file))
+        cls(mode=mode).rename(renames=plan.load(file))
 
     @classmethod
-    def undo(cls, file: str, mode: str = 'd') -> None:
+    def undo(cls, *, file: str, mode: str = 'd') -> None:
         """Takes back the renames recorded in an undo log."""
-        cls(mode=mode).rename(plan.load_undo(file), undo=True)
+        cls(mode=mode).rename(renames=plan.load_undo(file), undo=True)
 
-    def __init__(self, mode: str = 'd') -> None:
+    def __init__(self, *, mode: str = 'd') -> None:
         if mode not in ('d', 'e'):
             raise self.InvalidModeError(
                 f'{mode} is invalid mode. '
@@ -45,15 +49,18 @@ class Application:
         self._mode = mode
         self._snapshot = Snapshot()
 
-    def organise(self, extensions: Sequence[str],
-                 track_name: TrackName) -> None:
+    def organise(self, *, extensions: Sequence[str],
+                 track_name: TrackName, locale: str | None = None) -> None:
+        store = None if locale is None else Store(locale)
         paths = self._snapshot.media_files(extensions)
         targets = ', '.join(f'`{extension}`' for extension in extensions)
         print(f'Target extensions are {targets}')
         self._announce(f'Total Target File Count: {len(paths)}')
-        self.rename(plan.build(paths, track_name))
+        names = self._localise(paths, store) if store else {}
+        self.rename(renames=plan.build(paths=paths, track_name=track_name,
+                                       names=names))
 
-    def rename(self, renames: plan.Renames, undo: bool = False) -> None:
+    def rename(self, *, renames: plan.Renames, undo: bool = False) -> None:
         if not renames:
             self._announce('Nothing to Rename')
             return
@@ -66,13 +73,22 @@ class Application:
 
     # private
 
+    def _localise(self, paths: Sequence[str], store: Store) -> dict[str, str]:
+        localiser = Localiser(paths=paths, store=store)
+        total, missing = localiser.total, localiser.missing
+        self._announce(f'Found in iTunes Store: {total - len(missing)} of '
+                       f'{total} Downloaded Songs')
+        for path in missing:
+            self._announce(f'Not Found in iTunes Store: `{path}`')
+        return localiser.names()
+
     def _rehearse(self, renames: plan.Renames) -> None:
         conflicts = []
         for before, after in renames:
             if re.search(r'[\t\r\n]', before + after):
                 reason: str | None = 'the name has a tab or a line break'
             else:
-                reason = self._snapshot.rename(before, after)
+                reason = self._snapshot.rename(before=before, after=after)
             if reason:
                 conflicts.append(f'- `{before}` => `{after}`: {reason}')
         if conflicts:

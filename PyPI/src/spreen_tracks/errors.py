@@ -11,6 +11,14 @@ class InvalidPlanError(Error):
     directory."""
 
 
+class InvalidLocaleError(Error):
+    """The locale is not a language and a country."""
+
+
+class StoreError(Error):
+    """The iTunes Store could not be asked."""
+
+
 class ConflictError(Error):
     """The plan cannot be applied as a whole, so nothing was renamed."""
 

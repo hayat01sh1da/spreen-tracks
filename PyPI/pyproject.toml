@@ -4,14 +4,14 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "spreen-tracks"
-version = "1.0.1"
-description = "Organise music filenames safely: configurable delimiter, DiscN folders, clash checks and undo."
+version = "2.0.0"
+description = "Organise music filenames safely: track numbers, DiscN folders, iTunes names by country, clash checks and undo."
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE.txt"]
 authors = [{ name = "hayat01sh1da" }]
 requires-python = ">=3.10"
-keywords = ["itunes", "apple-music", "music", "filename", "rename", "delimiter", "disc"]
+keywords = ["itunes", "apple-music", "music", "filename", "rename", "delimiter", "disc", "locale"]
 classifiers = [
     "Development Status :: 5 - Production/Stable",
     "Environment :: Console",
@@ -28,6 +28,7 @@ Source = "https://github.com/hayat01sh1da/spreen-tracks"
 Changelog = "https://github.com/hayat01sh1da/spreen-tracks/blob/master/CHANGELOG.md"
 
 [project.scripts]
+spreen-tracks = "spreen_tracks.cli:main"
 track-delimiter = "spreen_tracks.cli:main"
 
 [tool.setuptools.packages.find]

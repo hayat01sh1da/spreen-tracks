@@ -31,6 +31,14 @@ def test_naming_options(library: Library, tree: Tree) -> None:
     assert sorted(tree()) == ['A/01-T?.m4a', 'A/02-T.mp3', 'A/03 T.mp4']
 
 
+def test_locale(song: Callable[..., None],
+                capsys: pytest.CaptureFixture[str]) -> None:
+    song('01 Sky_ Blue.m4p')
+    assert main(['--locale', 'ja_JP']) == 0
+    assert ('Renaming: `01 Sky_ Blue.m4p` => `01_\u7A7A~_.m4p`'
+            in capsys.readouterr().out)
+
+
 def test_nothing_to_rename(library: Library,
                            capsys: pytest.CaptureFixture[str]) -> None:
     library('A/01_Title.m4a')
@@ -76,3 +84,15 @@ def test_version(capsys: pytest.CaptureFixture[str]) -> None:
 
     assert excinfo.value.code == 0
     assert capsys.readouterr().out == f'{__version__}\n'
+
+
+def test_help(capsys: pytest.CaptureFixture[str]) -> None:
+    with pytest.raises(SystemExit) as excinfo:
+        main(['--help'])
+
+    assert excinfo.value.code == 0
+    out = capsys.readouterr().out
+    for text in ('usage: spreen-tracks [options]', 'Naming:',
+                 '--locale LOCALE', 'Instead of naming:', 'General:',
+                 'Examples:'):
+        assert text in out
