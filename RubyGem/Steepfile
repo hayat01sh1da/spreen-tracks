@@ -11,6 +11,11 @@ target :app do
   library 'tmpdir'
   library 'optparse'
   library 'minitest'
+  library 'json'
+  library 'net-http'
+  library 'openssl'
+  library 'stringio'
+  library 'uri'
 
   configure_code_diagnostics(D::Ruby.default)
 end
