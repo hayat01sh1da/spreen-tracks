@@ -91,7 +91,10 @@ class CLITest < Minitest::Test
     status, out, = start('--help')
 
     assert_equal(0, status)
-    assert_match(/Usage: track-delimiter \[options\]/, out)
+    assert_match(/Usage: spreen-tracks \[options\]/, out)
+    ['Naming:', '--locale LOCALE', 'Instead of naming:', 'General:', 'Examples:'].each do |text|
+      assert_includes out, text
+    end
   end
 
   private
