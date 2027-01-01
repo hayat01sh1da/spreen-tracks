@@ -1,0 +1,34 @@
+# Generated from lib/spreen_tracks/store.rb with RBS::Inline
+
+module SpreenTracks
+  # The iTunes Store of one country, which knows songs and albums by their
+  # catalogue IDs. Nothing but the IDs and the locale is sent to it.
+  class Store
+    URL: String
+
+    LOCALE: Regexp
+
+    BATCH: Integer
+
+    # @rbs url: String
+    # @rbs return: String
+    def self.get: (String url) -> String
+
+    # @rbs locale: String
+    # @rbs return: void
+    def initialize: (String locale) -> void
+
+    # Returns the songs and albums the store offers, by their IDs.
+    # @rbs ids: Array[Integer]
+    # @rbs return: Hash[Integer, Hash[String, untyped]]
+    def lookup: (Array[Integer] ids) -> Hash[Integer, Hash[String, untyped]]
+
+    private
+
+    attr_reader query: String
+
+    # @rbs ids: Array[Integer]
+    # @rbs return: Array[Hash[String, untyped]]
+    def fetch: (Array[Integer] ids) -> Array[Hash[String, untyped]]
+  end
+end

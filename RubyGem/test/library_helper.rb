@@ -9,6 +9,9 @@ require_relative '../lib/spreen_tracks'
 # Runs each test in a temporary current directory.
 # @rbs module-self Minitest::Test
 module LibraryHelper
+  TAGS = { "\xA9nam".b => 'Sky: Blue', "\xA9alb".b => 'Blue.', "\xA9ART".b => 'Spitz feat. X', 'aART' => 'Spitz',
+           'cnID' => [10].pack('N'), 'plID' => [20].pack('Q>') }.freeze #: Hash[String, String]
+
   # @rbs return: void
   def setup
     @origin = Dir.pwd
@@ -32,6 +35,25 @@ module LibraryHelper
       FileUtils.mkdir_p(File.dirname(path))
       File.write(path, path)
     end
+  end
+
+  # Creates a download that only has tags, after a 64-bit atom to skip.
+  # @rbs path: String
+  # @rbs tags: Hash[String, String]
+  # @rbs return: void
+  def song(path, tags = {})
+    FileUtils.mkdir_p(File.dirname(path))
+    items = TAGS.merge(tags).map { |type, value| atom(type, atom('data', ("\0" * 8).b, value.b)) }
+    meta  = atom('meta', ("\0" * 4).b, atom('ilst', *items))
+    File.binwrite(path, [1, 'mdat', 20, 'data'].pack('Na4Q>a4') + atom('moov', atom('trak'), atom('udta', meta)))
+  end
+
+  # @rbs type: String
+  # @rbs *contents: String
+  # @rbs return: String
+  def atom(type, *contents)
+    body = contents.join
+    [body.bytesize + 8].pack('N') + type.b + body
   end
 
   # Runs the block in a library of its own.

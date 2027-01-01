@@ -1,9 +1,9 @@
 # Generated from lib/spreen_tracks/cli.rb with RBS::Inline
 
 module SpreenTracks
-  # Command line interface behind the `track-delimiter` executable:
-  # `track-delimiter [--extension EXT,...] [--delimiter CHAR] [--keep-characters] [--mode d|e]`,
-  # or `--plan FILE` / `--undo FILE` in place of the naming options.
+  # Command line interface behind the `spreen-tracks` executable:
+  # `spreen-tracks [--extension EXT,...] [--delimiter CHAR] [--keep-characters]
+  # [--locale LOCALE] [--mode d|e]`, or `--plan FILE` / `--undo FILE` in place of the naming options.
   class CLI
     MODES: Array[String]
 
@@ -50,7 +50,15 @@ module SpreenTracks
 
     # @rbs opt: OptionParser
     # @rbs return: void
+    def general_options: (OptionParser opt) -> void
+
+    # @rbs opt: OptionParser
+    # @rbs return: void
     def naming_options: (OptionParser opt) -> void
+
+    # @rbs opt: OptionParser
+    # @rbs return: void
+    def locale_option: (OptionParser opt) -> void
 
     # @rbs opt: OptionParser
     # @rbs return: void

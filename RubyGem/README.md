@@ -23,7 +23,7 @@ Run the command inside your music directory — with no options it dry-runs, pri
 
 ```command
 $ cd ~/Music
-$ track-delimiter
+$ spreen-tracks
 Target extensions are `.m4a`, `.m4p`, `.mp3`, `.mp4`
 ========== [DRY RUN] Total Target File Count: 2 ==========
 ========== [DRY RUN] Renaming: `Artist/Album/1-01 Title.m4a` => `Artist/Album/Disc1/01_Title.m4a` ==========
@@ -34,10 +34,14 @@ Target extensions are `.m4a`, `.m4p`, `.mp3`, `.mp4`
 When the plan looks right, execute it with `--mode e`. The run writes an undo log to the current directory:
 
 ```command
-$ track-delimiter --mode e
-$ track-delimiter --extension .mp3,.mp4 --delimiter - --mode e
-$ track-delimiter --undo track-delimiter-undo-<timestamp>.tsv --mode e
+$ spreen-tracks --mode e
+$ spreen-tracks --extension .mp3,.mp4 --delimiter - --mode e
+$ spreen-tracks --locale ja_JP --mode e
+$ spreen-tracks --undo track-delimiter-undo-<timestamp>.tsv --mode e
 ```
+
+From top to bottom: rename, rename `.mp3` and `.mp4` files as `01-Title.mp3`, use the Japanese names of downloaded songs, and undo a run.  
+The former command name, `track-delimiter`, still works.
 
 All options, naming rules and safety checks are described in the [project README](https://github.com/hayat01sh1da/spreen-tracks#3-options).
 
@@ -48,8 +52,9 @@ require 'spreen_tracks' # or require 'spreen-tracks'
 
 SpreenTracks::Application.run                                     # dry run
 SpreenTracks::Application.run(extensions: ['.mp3'], mode: 'e')    # execute the renames
-SpreenTracks::Application.apply_plan('plan.tsv', mode: 'e')       # apply your own renames
-SpreenTracks::Application.undo('track-delimiter-undo-….tsv', mode: 'e')
+SpreenTracks::Application.run(locale: 'ja_JP', mode: 'e')         # use the iTunes names of a country
+SpreenTracks::Application.apply_plan(file: 'plan.tsv', mode: 'e') # apply your own renames
+SpreenTracks::Application.undo(file: 'track-delimiter-undo-….tsv', mode: 'e')
 ```
 
 Deliberate errors, such as a name clash, descend from `SpreenTracks::Error`.
@@ -62,32 +67,32 @@ Run options: --seed 21935
 
 # Running:
 
-.....................
+.......................................
 
-Finished in 0.039848s, 526.9973 runs/s, 2233.4648 assertions/s.
+Finished in 0.056644s, 688.5055 runs/s, 2524.5201 assertions/s.
 
-21 runs, 89 assertions, 0 failures, 0 errors, 0 skips
+39 runs, 143 assertions, 0 failures, 0 errors, 0 skips
 ```
 
 ## 5. Static Code Analysis
 
 ```command
 $ bundle exec rubocop
-Inspecting 18 files
-..................
+Inspecting 27 files
+...........................
 
-18 files inspected, no offenses detected
+27 files inspected, no offenses detected
 ```
 
 ## 6. Type Checks
 
 ```command
 $ bundle exec rbs-inline --output sig/generated/ lib test
-🎉 Generated 13 RBS files under sig/generated
+🎉 Generated 21 RBS files under sig/generated
 $ bundle exec steep check
 # Type checking files:
 
-..........................
+..........................................
 
 No type error detected. 🫖
 ```
@@ -96,5 +101,5 @@ No type error detected. 🫖
 
 ```command
 $ gem build spreen-tracks.gemspec
-$ gem install ./spreen-tracks-1.0.1.gem
+$ gem install ./spreen-tracks-2.0.0.gem
 ```

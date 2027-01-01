@@ -13,20 +13,21 @@ module SpreenTracks
     # @rbs delimiter: String
     # @rbs mode: String
     # @rbs keep_characters: bool
+    # @rbs locale: String?
     # @rbs return: void
-    def self.run: (?extensions: Array[String], ?delimiter: String, ?mode: String, ?keep_characters: bool) -> void
+    def self.run: (?extensions: Array[String], ?delimiter: String, ?mode: String, ?keep_characters: bool, ?locale: String?) -> void
 
     # Applies the renames listed in a file as `before<TAB>after` lines.
     # @rbs file: String
     # @rbs mode: String
     # @rbs return: void
-    def self.apply_plan: (String file, ?mode: String) -> void
+    def self.apply_plan: (file: String, ?mode: String) -> void
 
     # Takes back the renames recorded in an undo log.
     # @rbs file: String
     # @rbs mode: String
     # @rbs return: void
-    def self.undo: (String file, ?mode: String) -> void
+    def self.undo: (file: String, ?mode: String) -> void
 
     # @rbs mode: String
     # @rbs return: void
@@ -34,19 +35,25 @@ module SpreenTracks
 
     # @rbs extensions: Array[String]
     # @rbs track_name: TrackName
+    # @rbs locale: String?
     # @rbs return: void
-    def organise: (Array[String] extensions, TrackName track_name) -> void
+    def organise: (extensions: Array[String], track_name: TrackName, ?locale: String?) -> void
 
     # @rbs renames: Array[[String, String]]
     # @rbs undo: bool
     # @rbs return: void
-    def rename: (Array[[ String, String ]] renames, ?undo: bool) -> void
+    def rename: (renames: Array[[ String, String ]], ?undo: bool) -> void
 
     private
 
     attr_reader mode: String
 
     attr_reader snapshot: Snapshot
+
+    # @rbs paths: Array[String]
+    # @rbs store: Store
+    # @rbs return: Hash[String, String]
+    def localise: (Array[String] paths, Store store) -> Hash[String, String]
 
     # @rbs renames: Array[[String, String]]
     # @rbs return: void

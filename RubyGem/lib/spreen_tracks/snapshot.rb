@@ -29,7 +29,7 @@ module SpreenTracks
     # @rbs before: String
     # @rbs after: String
     # @rbs return: String?
-    def rename(before, after)
+    def rename(before:, after:)
       obstacle = obstacle(before, after)
       return obstacle if obstacle
 

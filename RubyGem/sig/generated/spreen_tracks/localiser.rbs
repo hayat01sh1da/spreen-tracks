@@ -1,0 +1,93 @@
+# Generated from lib/spreen_tracks/localiser.rb with RBS::Inline
+
+module SpreenTracks
+  # Finds the names that downloaded songs, their albums and their artists have
+  # in the iTunes Store of another country. Only a name that still is the one
+  # iTunes gave is replaced, so names chosen by hand stay.
+  class Localiser
+    TRACK: Regexp
+
+    DISC: Regexp
+
+    # iTunes cuts names at 40 characters, track number and extension included.
+    SHORTEST_CUT: Integer
+
+    # Most file systems refuse longer names.
+    MAXIMUM_BYTES: Integer
+
+    # The tag only holds the lower 32 bits of the ID of a song.
+    OVERFLOW: Integer
+
+    attr_reader total: Integer
+
+    attr_reader missing: Array[String]
+
+    # @rbs paths: Array[String]
+    # @rbs store: Store
+    # @rbs return: void
+    def initialize: (paths: Array[String], store: Store) -> void
+
+    # Returns the new names by path, without folders whose songs disagree.
+    # @rbs return: Hash[String, String]
+    def names: () -> Hash[String, String]
+
+    private
+
+    attr_reader records: Hash[Integer, Hash[String, untyped]]
+
+    attr_reader proposed: Hash[String, Array[String]]
+
+    # @rbs paths: Array[String]
+    # @rbs return: Array[[String, Tags]]
+    def downloads_in: (Array[String] paths) -> Array[[ String, Tags ]]
+
+    # @rbs tags: Tags
+    # @rbs return: Array[Integer]
+    def track_ids: (Tags tags) -> Array[Integer]
+
+    # Returns what the store knows about the song, which must be on the same
+    # album for the ID to be the right one.
+    # @rbs tags: Tags
+    # @rbs return: Hash[String, untyped]?
+    def song: (Tags tags) -> Hash[String, untyped]?
+
+    # @rbs path: String
+    # @rbs tags: Tags
+    # @rbs return: void
+    def localise: (String path, Tags tags) -> void
+
+    # @rbs path: String
+    # @rbs old: String
+    # @rbs new: String
+    # @rbs return: void
+    def localise_file: (String path, String old, String new) -> void
+
+    # iTunes keeps songs in `Artist/Album/`, here with or without `DiscN/`.
+    # @rbs path: String
+    # @rbs tags: Tags
+    # @rbs album: Hash[String, untyped]
+    # @rbs return: void
+    def localise_folders: (String path, Tags tags, Hash[String, untyped] album) -> void
+
+    # @rbs folders: Array[String]
+    # @rbs old: String
+    # @rbs new: String
+    # @rbs return: void
+    def localise_folder: (Array[String] folders, String old, String new) -> void
+
+    # @rbs path: String
+    # @rbs name: String
+    # @rbs return: void
+    def propose: (String path, String name) -> void
+
+    # Whether the name is the one iTunes made of a tag.
+    # @rbs name: String
+    # @rbs tag: String
+    # @rbs return: bool
+    def same?: (String name, String tag) -> bool
+
+    # @rbs name: String
+    # @rbs return: String
+    def simplify: (String name) -> String
+  end
+end

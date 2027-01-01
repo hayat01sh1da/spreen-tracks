@@ -6,8 +6,9 @@ module SpreenTracks
   module Plan
     # @rbs paths: Array[String]
     # @rbs track_name: TrackName
+    # @rbs names: Hash[String, String] -- names to use instead of the current ones, by path
     # @rbs return: Array[[String, String]]
-    def self.build: (Array[String] paths, TrackName track_name) -> Array[[ String, String ]]
+    def self.build: (paths: Array[String], track_name: TrackName, ?names: Hash[String, String]) -> Array[[ String, String ]]
 
     # Reads `before<TAB>after` lines.
     # @rbs file: String
@@ -26,8 +27,9 @@ module SpreenTracks
 
     # @rbs path: String
     # @rbs track_name: TrackName
+    # @rbs names: Hash[String, String]
     # @rbs return: String
-    def self.rename_file: (String path, TrackName track_name) -> String
+    def self.rename_file: (String path, TrackName track_name, Hash[String, String] names) -> String
 
     # @rbs paths: Array[String]
     # @rbs return: Array[String]

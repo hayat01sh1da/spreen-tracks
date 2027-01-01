@@ -5,6 +5,24 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).  
 One repository hosts three packages, so releases are tagged per ecosystem (`ruby-vX.Y.Z` for the RubyGems gem, `python-vX.Y.Z` for the PyPI library, `npm-vX.Y.Z` for the npm package).
 
+## [2.0.0] - 2027-01-01
+
+The first release that the RubyGems gem, the PyPI library and the npm package share. They can now name songs in another locale, and the command is called `spreen-tracks`. Existing commands keep working. Library methods with several arguments now take them by name, which breaks some existing calls.
+
+### 1. Added
+
+- `--locale LOCALE` for all three packages: renames songs downloaded from iTunes or Apple Music, with their album and artist folders, to the names they have in the iTunes Store of another country (`Spitz/kettle/01 Chicchana Muteki.m4p` -> `スピッツ/kettle/01_ちっちゃな無敵.m4p` with `ja_JP`). Names that do not match the tags stay. Without the option, no tags are read and nothing is sent.
+- The command `spreen-tracks`, named after the package. `track-delimiter` stays as another name for it, and undo logs keep their names.
+- Library: `locale` for `Application.run`, and the errors `InvalidLocaleError` and `StoreError`.
+
+### 2. Changed
+
+- **Breaking (library):** methods with more than one argument take all of them by name, so that a call says what each value is.
+  - RubyGems: `Application.apply_plan(file: 'plan.tsv', mode: 'e')` and `Application.undo(file: 'log.tsv', mode: 'e')` instead of a positional file.
+  - PyPI: `Application.apply_plan(file='plan.tsv', mode='e')` and `Application.undo(file='log.tsv', mode='e')`. `Application.run` and `Application` no longer accept positional arguments either.
+  - npm: `Application.applyPlan({ file: 'plan.tsv', mode: 'e' })`, `Application.undo({ file: 'log.tsv', mode: 'e' })` and `CLI.start({ argv, streams })`.
+- `--help` says what the command does, groups the options and ends with examples. Its content is the same in all three packages.
+
 ## [1.0.0] (npm) - 2026-12-31
 
 The first release of the npm package. The RubyGems gem and the PyPI library are unchanged.

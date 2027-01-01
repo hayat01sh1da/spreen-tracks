@@ -1,0 +1,10 @@
+# Generated from lib/spreen_tracks/help.rb with RBS::Inline
+
+module SpreenTracks
+  # The texts around the options in the output of `--help`.
+  module Help
+    BANNER: String
+
+    EXAMPLES: String
+  end
+end

@@ -1,11 +1,13 @@
 # Generated from test/cli_test.rb with RBS::Inline
 
 class CLITest < Minitest::Test
-  include LibraryHelper
+  include StoreHelper
 
   def test_dry_run_by_default: () -> untyped
 
   def test_naming_options: () -> untyped
+
+  def test_locale: () -> untyped
 
   def test_nothing_to_rename: () -> untyped
 

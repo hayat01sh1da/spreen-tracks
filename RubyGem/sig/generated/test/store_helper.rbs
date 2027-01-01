@@ -1,0 +1,31 @@
+# Generated from test/store_helper.rb with RBS::Inline
+
+# Answers lookups in place of the iTunes Store, so that no test uses the network.
+# @rbs module-self Minitest::Test
+module StoreHelper : Minitest::Test
+  include LibraryHelper
+
+  ALBUM: Hash[String, untyped]
+
+  SONG: Hash[String, untyped]
+
+  # @rbs return: void
+  def setup: () -> void
+
+  # @rbs return: void
+  def teardown: () -> void
+
+  private
+
+  # @rbs *records: Hash[String, untyped]
+  # @rbs return: void
+  def offer: (*Hash[String, untyped] records) -> void
+
+  # @rbs body: String
+  # @rbs return: void
+  def answer: (String body) -> void
+
+  # @rbs get: Method | Proc
+  # @rbs return: void
+  def replace_get: (Method | Proc get) -> void
+end

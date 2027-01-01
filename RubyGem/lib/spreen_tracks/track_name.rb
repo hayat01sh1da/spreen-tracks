@@ -27,7 +27,7 @@ module SpreenTracks
     # @rbs filename: String
     # @rbs parent: String
     # @rbs return: String
-    def file(filename, parent: '')
+    def file(filename:, parent: '')
       match = TRACK.match(filename)
       return folder(filename) unless match
 

@@ -9,12 +9,13 @@ module SpreenTracks
   module Plan
     # @rbs paths: Array[String]
     # @rbs track_name: TrackName
+    # @rbs names: Hash[String, String] -- names to use instead of the current ones, by path
     # @rbs return: Array[[String, String]]
-    def self.build(paths, track_name)
-      files   = paths.map { |path| [path, rename_file(path, track_name)] } #: Array[[String, String]]
+    def self.build(paths:, track_name:, names: {})
+      files   = paths.map { |path| [path, rename_file(path, track_name, names)] } #: Array[[String, String]]
       folders = folders_of(paths).map do |path|
         parent, name = split(path)
-        [path, "#{parent}#{track_name.folder(name)}"] #: [String, String]
+        [path, "#{parent}#{track_name.folder(names.fetch(path, name))}"] #: [String, String]
       end
       (files + folders).reject { |before, after| before == after }
     end
@@ -54,10 +55,11 @@ module SpreenTracks
 
     # @rbs path: String
     # @rbs track_name: TrackName
+    # @rbs names: Hash[String, String]
     # @rbs return: String
-    def self.rename_file(path, track_name)
+    def self.rename_file(path, track_name, names)
       parent, name = split(path)
-      "#{parent}#{track_name.file(name, parent: File.basename(parent))}"
+      "#{parent}#{track_name.file(filename: names.fetch(path, name), parent: File.basename(parent))}"
     end
     private_class_method :rename_file
 

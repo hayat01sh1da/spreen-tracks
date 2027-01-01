@@ -1,0 +1,32 @@
+# Generated from test/localiser_test.rb with RBS::Inline
+
+class LocaliserTest < Minitest::Test
+  include StoreHelper
+
+  ALBUM_NAME: String
+
+  ARTIST_NAME: String
+
+  LONG: String
+
+  # File => new names of the file, its album folder and its artist folder
+  NAMES: Hash[String, Array[String]]
+
+  def test_names: () -> untyped
+
+  def test_id_beyond_32_bits: () -> untyped
+
+  def test_name_cut_by_itunes: () -> untyped
+
+  def test_name_too_long_for_a_file: () -> untyped
+
+  def test_folder_whose_songs_disagree: () -> untyped
+
+  def test_missing_songs: () -> untyped
+
+  private
+
+  # @rbs *paths: String
+  # @rbs return: SpreenTracks::Localiser
+  def localiser: (*String paths) -> SpreenTracks::Localiser
+end

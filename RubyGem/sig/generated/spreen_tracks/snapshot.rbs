@@ -16,7 +16,7 @@ module SpreenTracks
     # @rbs before: String
     # @rbs after: String
     # @rbs return: String?
-    def rename: (String before, String after) -> String?
+    def rename: (before: String, after: String) -> String?
 
     private
 
