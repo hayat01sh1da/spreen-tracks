@@ -101,5 +101,5 @@ No type error detected. 🫖
 
 ```command
 $ gem build spreen-tracks.gemspec
-$ gem install ./spreen-tracks-1.0.1.gem
+$ gem install ./spreen-tracks-2.0.0.gem
 ```
