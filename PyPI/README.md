@@ -97,5 +97,5 @@ Success: no issues found in 17 source files
 
 ```command
 $ python -m build
-$ pipx install ./dist/spreen_tracks-1.0.1-py3-none-any.whl
+$ pipx install ./dist/spreen_tracks-2.0.0-py3-none-any.whl
 ```
