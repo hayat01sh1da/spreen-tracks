@@ -5,7 +5,8 @@ every rename so that it can be undone."""
 
 from .application import Application
 from .errors import (ConflictError, Error, InvalidDelimiterError,
-                     InvalidPlanError, VerificationError)
+                     InvalidLocaleError, InvalidPlanError, StoreError,
+                     VerificationError)
 
 __version__ = '1.0.1'
 
@@ -14,7 +15,9 @@ __all__ = [
     'ConflictError',
     'Error',
     'InvalidDelimiterError',
+    'InvalidLocaleError',
     'InvalidPlanError',
+    'StoreError',
     'VerificationError',
     '__version__',
 ]
