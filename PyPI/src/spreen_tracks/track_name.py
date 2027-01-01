@@ -11,7 +11,7 @@ TRACK = re.compile(
 class TrackName:
     """The naming conventions: how one file or folder name should be spelt."""
 
-    def __init__(self, delimiter: str = '_',
+    def __init__(self, *, delimiter: str = '_',
                  keep_characters: bool = False) -> None:
         if FORBIDDEN.search(delimiter):
             raise InvalidDelimiterError(
@@ -20,7 +20,7 @@ class TrackName:
         self._delimiter = delimiter
         self._keep_characters = keep_characters
 
-    def file(self, filename: str, parent: str = '') -> str:
+    def file(self, *, filename: str, parent: str = '') -> str:
         """Returns the path of the file relative to the folder it is in, which
         gains a `DiscN/` part unless that folder already is the one of the
         disc."""

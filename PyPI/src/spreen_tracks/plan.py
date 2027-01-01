@@ -48,7 +48,7 @@ def load_undo(file: str) -> Renames:
 def _rename_file(path: str, track_name: TrackName) -> str:
     parent, name = _split(path)
     folder = parent.rstrip('/').rpartition('/')[2]
-    return f'{parent}{track_name.file(name, parent=folder)}'
+    return f'{parent}{track_name.file(filename=name, parent=folder)}'
 
 
 def _folders_of(paths: Sequence[str]) -> list[str]:
