@@ -2,9 +2,11 @@
 # rbs_inline: enabled
 
 require_relative 'errors'
+require_relative 'localiser'
 require_relative 'plan'
 require_relative 'renamer'
 require_relative 'snapshot'
+require_relative 'store'
 require_relative 'track_name'
 
 module SpreenTracks
@@ -19,27 +21,28 @@ module SpreenTracks
     # @rbs delimiter: String
     # @rbs mode: String
     # @rbs keep_characters: bool
+    # @rbs locale: String?
     # @rbs return: void
-    def self.run(extensions: EXTENSIONS, delimiter: '_', mode: 'd', keep_characters: false)
+    def self.run(extensions: EXTENSIONS, delimiter: '_', mode: 'd', keep_characters: false, locale: nil)
       application = new(mode:)
       track_name  = TrackName.new(delimiter:, keep_characters:)
-      application.organise(extensions, track_name)
+      application.organise(extensions:, track_name:, locale:)
     end
 
     # Applies the renames listed in a file as `before<TAB>after` lines.
     # @rbs file: String
     # @rbs mode: String
     # @rbs return: void
-    def self.apply_plan(file, mode: 'd')
-      new(mode:).rename(Plan.load(file))
+    def self.apply_plan(file:, mode: 'd')
+      new(mode:).rename(renames: Plan.load(file))
     end
 
     # Takes back the renames recorded in an undo log.
     # @rbs file: String
     # @rbs mode: String
     # @rbs return: void
-    def self.undo(file, mode: 'd')
-      new(mode:).rename(Plan.load_undo(file), undo: true)
+    def self.undo(file:, mode: 'd')
+      new(mode:).rename(renames: Plan.load_undo(file), undo: true)
     end
 
     # @rbs mode: String
@@ -55,18 +58,20 @@ module SpreenTracks
 
     # @rbs extensions: Array[String]
     # @rbs track_name: TrackName
+    # @rbs locale: String?
     # @rbs return: void
-    def organise(extensions, track_name)
+    def organise(extensions:, track_name:, locale: nil)
+      store = Store.new(locale) if locale
       paths = snapshot.media_files(extensions)
       puts "Target extensions are #{extensions.map { |extension| "`#{extension}`" }.join(', ')}"
       announce "Total Target File Count: #{paths.length}"
-      rename(Plan.build(paths, track_name))
+      rename(renames: Plan.build(paths:, track_name:, names: store ? localise(paths, store) : {}))
     end
 
     # @rbs renames: Array[[String, String]]
     # @rbs undo: bool
     # @rbs return: void
-    def rename(renames, undo: false)
+    def rename(renames:, undo: false)
       return announce('Nothing to Rename') if renames.empty?
 
       renames.each { |before, after| announce "Renaming: `#{before}` => `#{after}`" }
@@ -79,6 +84,17 @@ module SpreenTracks
 
     attr_reader :mode #: String
     attr_reader :snapshot #: Snapshot
+
+    # @rbs paths: Array[String]
+    # @rbs store: Store
+    # @rbs return: Hash[String, String]
+    def localise(paths, store)
+      localiser = Localiser.new(paths:, store:)
+      missing   = localiser.missing
+      announce "Found in iTunes Store: #{localiser.total - missing.length} of #{localiser.total} Downloaded Songs"
+      missing.each { |path| announce "Not Found in iTunes Store: `#{path}`" }
+      localiser.names
+    end
 
     # @rbs renames: Array[[String, String]]
     # @rbs return: void

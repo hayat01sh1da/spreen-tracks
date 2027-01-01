@@ -53,13 +53,13 @@ module SpreenTracks
 
     # @rbs return: Integer
     def apply_plan
-      Application.apply_plan(file, mode:)
+      Application.apply_plan(file:, mode:)
       0
     end
 
     # @rbs return: Integer
     def undo
-      Application.undo(file, mode:)
+      Application.undo(file:, mode:)
       0
     end
 

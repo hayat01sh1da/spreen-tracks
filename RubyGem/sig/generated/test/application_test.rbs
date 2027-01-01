@@ -1,7 +1,7 @@
 # Generated from test/application_test.rb with RBS::Inline
 
 class ApplicationTest < Minitest::Test
-  include LibraryHelper
+  include StoreHelper
 
   NAMES: Hash[String, String]
 
@@ -34,4 +34,13 @@ class ApplicationTest < Minitest::Test
   def test_invalid_plan: () -> untyped
 
   def test_impossible_plan: () -> untyped
+
+  def test_locale: () -> untyped
+
+  def test_locale_without_the_song: () -> untyped
+
+  private
+
+  # @rbs return: Array[String]
+  def media_files: () -> Array[String]
 end

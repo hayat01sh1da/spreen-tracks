@@ -1,10 +1,10 @@
 # frozen_string_literal: true
 # rbs_inline: enabled
 
-require_relative 'library_helper'
+require_relative 'store_helper'
 
 class ApplicationTest < Minitest::Test
-  include LibraryHelper
+  include StoreHelper
 
   NAMES = {
     'A/01 Title.m4a' => 'A/01_Title.m4a',
@@ -102,11 +102,11 @@ class ApplicationTest < Minitest::Test
     before = tree
     capture_io { SpreenTracks::Application.run(mode: 'e') }
     after = tree
-    capture_io { SpreenTracks::Application.undo(logs.fetch(0)) }
+    capture_io { SpreenTracks::Application.undo(file: logs.fetch(0)) }
 
     assert_equal after, tree
 
-    capture_io { SpreenTracks::Application.undo(logs.fetch(0), mode: 'e') }
+    capture_io { SpreenTracks::Application.undo(file: logs.fetch(0), mode: 'e') }
 
     assert_equal before, tree
     refute_path_exists "A\u301C/B\u301C/Disc1"
@@ -117,8 +117,8 @@ class ApplicationTest < Minitest::Test
     capture_io { SpreenTracks::Application.run(mode: 'e') }
     after = tree
     log   = logs.fetch(0)
-    capture_io { SpreenTracks::Application.undo(log, mode: 'e') }
-    capture_io { SpreenTracks::Application.undo((logs - [log]).fetch(0), mode: 'e') }
+    capture_io { SpreenTracks::Application.undo(file: log, mode: 'e') }
+    capture_io { SpreenTracks::Application.undo(file: (logs - [log]).fetch(0), mode: 'e') }
 
     assert_equal after, tree
   end
@@ -127,7 +127,7 @@ class ApplicationTest < Minitest::Test
     library('A/x.m4a', 'A/y.m4a')
     # The second line takes the name the first one frees; the last one changes only the case
     File.binwrite('plan.tsv', "\uFEFFA/x.m4a\tNew/z.m4a\r\n./A/y.m4a\tA/x.m4a\r\nA\ta\r\n")
-    capture_io { SpreenTracks::Application.apply_plan('plan.tsv', mode: 'e') }
+    capture_io { SpreenTracks::Application.apply_plan(file: 'plan.tsv', mode: 'e') }
 
     assert_equal({ 'New/z.m4a' => 'A/x.m4a', 'a/x.m4a' => 'A/y.m4a' }, tree)
   end
@@ -137,7 +137,7 @@ class ApplicationTest < Minitest::Test
     INVALID_PLANS.each do |line|
       File.write('plan.tsv', line)
       assert_raises(SpreenTracks::InvalidPlanError, line) do
-        SpreenTracks::Application.apply_plan('plan.tsv', mode: 'e')
+        SpreenTracks::Application.apply_plan(file: 'plan.tsv', mode: 'e')
       end
     end
 
@@ -149,10 +149,40 @@ class ApplicationTest < Minitest::Test
     IMPOSSIBLE_PLANS.each do |line|
       File.write('plan.tsv', line)
       assert_raises_silently(SpreenTracks::ConflictError) do
-        SpreenTracks::Application.apply_plan('plan.tsv', mode: 'e')
+        SpreenTracks::Application.apply_plan(file: 'plan.tsv', mode: 'e')
       end
     end
 
     assert_equal ['A/x.m4a', 'A/y.m4a'], tree.keys.sort
+  end
+
+  def test_locale
+    song('Spitz/Blue_/1-01 Sky_ Blue.m4p')
+    before = media_files
+    capture_io { SpreenTracks::Application.run(locale: 'ja_JP', mode: 'e') }
+
+    assert_equal ["\u30B9\u30D4\u30C3\u30C4/\u9752 _ \u7A7A.._/Disc1/01_\u7A7A~_.m4p"], media_files
+
+    capture_io { SpreenTracks::Application.undo(file: logs.fetch(0), mode: 'e') }
+
+    assert_equal before, media_files
+  end
+
+  def test_locale_without_the_song
+    offer
+    song('A/01 Sky_ Blue.m4p')
+    library('A/02 Mine.m4a')
+    out, = capture_io { SpreenTracks::Application.run(locale: 'en_US', mode: 'e') }
+
+    assert_equal ['A/01_Sky_ Blue.m4p', 'A/02_Mine.m4a'], media_files
+    assert_match(/Found in iTunes Store: 0 of 1 Downloaded Songs/, out)
+    assert_match(%r{Not Found in iTunes Store: `A/01 Sky_ Blue\.m4p`}, out)
+  end
+
+  private
+
+  # @rbs return: Array[String]
+  def media_files
+    Dir.glob('**/*.m4?')
   end
 end
