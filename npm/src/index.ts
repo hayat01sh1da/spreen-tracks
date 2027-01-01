@@ -8,7 +8,8 @@ export { Application, InvalidModeError } from './application.ts';
 export type { NamingOptions, RunOptions } from './application.ts';
 export { CLI } from './cli.ts';
 export {
-  ConflictError, InvalidDelimiterError, InvalidPlanError, SpreenTracksError, VerificationError,
+  ConflictError, InvalidDelimiterError, InvalidLocaleError, InvalidPlanError, SpreenTracksError, StoreError,
+  VerificationError,
 } from './errors.ts';
 export type { Output, Streams } from './streams.ts';
 export { VERSION } from './version.ts';
