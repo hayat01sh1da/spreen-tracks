@@ -1,0 +1,80 @@
+# Generated from lib/spreen_tracks/tags.rb with RBS::Inline
+
+module SpreenTracks
+  # What iTunes wrote into a song it downloaded: the catalogue IDs, which are
+  # the same in every country, and the names the song was downloaded under.
+  class Tags
+    TITLE: String
+
+    ALBUM: String
+
+    ARTIST: String
+
+    ALBUM_ARTIST: String
+
+    attr_reader track_id: Integer
+
+    attr_reader album_id: Integer
+
+    # Returns nothing unless the file is a download, which has both IDs.
+    # @rbs path: String
+    # @rbs return: Tags?
+    def self.read: (String path) -> Tags?
+
+    # @rbs io: File
+    # @rbs return: void
+    def initialize: (File io) -> void
+
+    # @rbs return: String
+    def title: () -> String
+
+    # @rbs return: String
+    def album: () -> String
+
+    # @rbs return: String
+    def artist: () -> String
+
+    private
+
+    attr_reader io: File | StringIO
+
+    attr_reader list: [ Integer, Integer ]
+
+    attr_reader names: Hash[String, String]
+
+    # Everything else is in `moov`, and one large read is faster than many.
+    # @rbs return: [Integer, Integer]
+    def load_list: () -> [ Integer, Integer ]
+
+    # @rbs type: String
+    # @rbs return: String
+    def text: (String type) -> String
+
+    # Returns the value of a tag, which comes after eight bytes describing it.
+    # @rbs type: String
+    # @rbs return: String
+    def value: (String type) -> String
+
+    # Returns where the content of the first atom of the type starts and ends,
+    # an empty range if there is none.
+    # @rbs range: [Integer, Integer]
+    # @rbs type: String
+    # @rbs return: [Integer, Integer]
+    def find: ([ Integer, Integer ] range, String type) -> [ Integer, Integer ]
+
+    # Returns the length of the header of an atom and of the whole atom.
+    # @rbs from: Integer
+    # @rbs to: Integer
+    # @rbs return: [Integer, Integer]
+    def measure: (Integer from, Integer to) -> [ Integer, Integer ]
+
+    # @rbs from: Integer
+    # @rbs length: Integer
+    # @rbs return: String
+    def read: (Integer from, Integer length) -> String
+
+    # @rbs bytes: String
+    # @rbs return: Integer
+    def integer: (String bytes) -> Integer
+  end
+end

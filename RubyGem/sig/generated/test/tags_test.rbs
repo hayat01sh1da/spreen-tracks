@@ -1,0 +1,13 @@
+# Generated from test/tags_test.rb with RBS::Inline
+
+class TagsTest < Minitest::Test
+  include LibraryHelper
+
+  def test_download: () -> untyped
+
+  def test_artist_without_album_artist: () -> untyped
+
+  def test_name_that_is_not_utf8: () -> untyped
+
+  def test_other_files: () -> untyped
+end

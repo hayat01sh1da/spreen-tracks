@@ -3,6 +3,8 @@
 # Runs each test in a temporary current directory.
 # @rbs module-self Minitest::Test
 module LibraryHelper : Minitest::Test
+  TAGS: Hash[String, String]
+
   # @rbs return: void
   def setup: () -> void
 
@@ -15,6 +17,17 @@ module LibraryHelper : Minitest::Test
   # @rbs *paths: String
   # @rbs return: void
   def library: (*String paths) -> void
+
+  # Creates a download that only has tags, after a 64-bit atom to skip.
+  # @rbs path: String
+  # @rbs tags: Hash[String, String]
+  # @rbs return: void
+  def song: (String path, ?Hash[String, String] tags) -> void
+
+  # @rbs type: String
+  # @rbs *contents: String
+  # @rbs return: String
+  def atom: (String type, *String contents) -> String
 
   # Runs the block in a library of its own.
   # @rbs *paths: String
