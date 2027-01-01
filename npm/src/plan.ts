@@ -14,7 +14,7 @@ export type Rename = readonly [before: string, after: string];
 export function buildPlan(paths: readonly string[], trackName: TrackName): Rename[] {
   const files = paths.map((path): Rename => {
     const [parent, name] = split(path);
-    return [path, `${parent}${trackName.file(name, basename(parent))}`];
+    return [path, `${parent}${trackName.file({ filename: name, parent: basename(parent) })}`];
   });
   const folders = foldersOf(paths).map((path): Rename => {
     const [parent, name] = split(path);

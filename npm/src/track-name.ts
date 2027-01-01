@@ -27,7 +27,7 @@ export class TrackName {
    * Returns the path of the file relative to the folder it is in, which gains
    * a `DiscN/` part unless that folder already is the one of the disc.
    */
-  file(filename: string, parent = ''): string {
+  file({ filename, parent = '' }: { filename: string; parent?: string }): string {
     const match = TRACK.exec(filename);
     if (!match) return this.folder(filename);
 

@@ -4,15 +4,15 @@ import { InvalidDelimiterError } from '../src/errors.ts';
 import { TrackName } from '../src/track-name.ts';
 
 test('the delimiter follows the track number', () => {
-  assert.equal(new TrackName({ delimiter: '-' }).file('02 Summer of 69.m4a'), '02-Summer of 69.m4a');
+  assert.equal(new TrackName({ delimiter: '-' }).file({ filename: '02 Summer of 69.m4a' }), '02-Summer of 69.m4a');
 });
 
 test('the disc number becomes a folder', () => {
   const name = new TrackName();
 
-  assert.equal(name.file('1-01 Title.m4a', 'A'), 'Disc1/01_Title.m4a');
-  assert.equal(name.file('1-01 Title.m4a', 'Disc1(BEST)'), '01_Title.m4a');
-  assert.equal(name.file('1-01 Title.m4a', 'Disc12'), 'Disc1/01_Title.m4a');
+  assert.equal(name.file({ filename: '1-01 Title.m4a', parent: 'A' }), 'Disc1/01_Title.m4a');
+  assert.equal(name.file({ filename: '1-01 Title.m4a', parent: 'Disc1(BEST)' }), '01_Title.m4a');
+  assert.equal(name.file({ filename: '1-01 Title.m4a', parent: 'Disc12' }), 'Disc1/01_Title.m4a');
 });
 
 test('characters are replaced unless they are kept', () => {
